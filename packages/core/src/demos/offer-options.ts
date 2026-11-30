@@ -116,7 +116,11 @@ export function demoOptions(slug: string, cfg: AppConfig, photoDataUri: string |
     offerVersion: cfg.offers.activeVersion,
     slug,
     priceLabel: formatEuroShort(cfg.offers.activeVersion === 'v4' ? v4Offer('basis').setupCents : p.packageCents),
-    ...(cfg.offers.activeVersion === 'v4' ? { priceHint: demoPriceHint(), toolbarNote: demoToolbarText() } : {}),
+    ...(cfg.offers.activeVersion === 'v4'
+      ? pricesHidden(cfg)
+        ? { toolbarNote: demoToolbarText(cfg) }
+        : { priceHint: demoPriceHint(), toolbarNote: demoToolbarText() }
+      : {}),
     checkoutUrl: demoUrl(`/d/${slug}/uebernehmen`),
     questionUrl: demoUrl(`/d/${slug}/frage`),
     optOutUrl: demoUrl(`/d/${slug}/kein-interesse`),
@@ -167,12 +171,49 @@ export function demoPriceHint(): string {
 }
 
 /** Text der Leiste oben auf der Demo. */
-export function demoToolbarText(): string {
+export function demoToolbarText(cfg?: Pick<AppConfig, 'offers'>): string {
+  if (cfg && pricesHidden(cfg)) return 'Persönlicher Entwurf für Ihren Betrieb. Online erst nach Ihrer Freigabe.';
   const o = v4Offer('basis');
   return `Festpreis ${formatEuroShort(o.setupCents)} + ${formatEuroShort(o.monthlyCents)}/Monat, monatlich kündbar. Online erst nach Ihrer Freigabe.`;
 }
 
+/** Preise nur im persönlichen Angebot (Betreiber 30.11.2026): Website, Demo und Brief zeigen keine Beträge. */
+export function pricesHidden(cfg: Pick<AppConfig, 'offers'>): boolean {
+  return cfg.offers.hidePrices === true;
+}
+
+/** Satz statt Preis, wenn Preise nur persönlich genannt werden (Kurzblock und Kontaktabschnitt der Demo). */
+export const PERSONAL_PRICE_SENTENCE =
+  'Umfang und Preis bespreche ich persönlich mit Ihnen. Online geht die Seite erst nach Ihrer Freigabe.';
+
+const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * Kontaktabschnitt ohne Preise anstelle der Tarifkarten (offers.hidePrices). Nennt nur, was stimmt: Entwurf ansehen,
+ * persönliches Angebot, online erst nach Freigabe. Telefon nur, wenn der Betreiber eine Nummer hinterlegt hat
+ * (Betreiber 27.11.2026: Kontakt auch telefonisch).
+ */
+export function demoContactSectionHtml(slug: string, cfg: AppConfig): string {
+  const rawPhone = String(cfg.sender.phone ?? '').trim();
+  const phone = rawPhone && rawPhone !== DEFAULT_CONFIG.sender.phone ? rawPhone : '';
+  const pub = publicOperatorSettings(cfg, DEFAULT_CONFIG.sender);
+  const email = pub.sender.email;
+  const name = pub.sender.name;
+  const tel = phone.replace(/[^\d+]/g, '');
+  const subject = encodeURIComponent(`Mein Website-Entwurf ${slug}`);
+  const btn =
+    'display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:.75rem 1.5rem;border-radius:999px;font-weight:600;text-decoration:none';
+  return `<section id="uebernehmen" aria-labelledby="uebernehmen-titel" style="padding:56px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;color:#0f172a;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><div style="max-width:42rem;margin:0 auto;text-align:center"><h2 id="uebernehmen-titel" style="margin:0 0 12px;font-size:28px;line-height:1.2">Gefällt Ihnen Ihre neue Website?</h2><p style="margin:0 0 8px">${escHtml(PERSONAL_PRICE_SENTENCE)}</p><p style="margin:0 0 24px;color:#475569">Die Texte sind Beispiele – was nicht stimmt, ändere ich mit Ihnen.</p><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${
+    tel ? `<a href="tel:${escHtml(tel)}" style="${btn};background:#1f4fd8;color:#fff">Anrufen: ${escHtml(phone)}</a>` : ''
+  }${
+    email
+      ? `<a href="mailto:${escHtml(email)}?subject=${subject}" style="${btn};border:1px solid #94a3b8;color:#0f172a;background:#fff">E-Mail schreiben</a>`
+      : ''
+  }</div>${name ? `<p style="margin:20px 0 0;color:#475569;font-size:14px">Ihr Ansprechpartner: ${escHtml(name)}, SeitenWerk</p>` : ''}</div></section>`;
+}
+
 /** Preissektion „Gefällt Ihnen Ihre neue Website?“ mit den aktuell angebotenen Tarifen (für das Ausliefern). */
 export function demoOfferSectionHtml(slug: string, cfg: AppConfig, photoDataUri: string | null = null): string {
+  if (pricesHidden(cfg)) return demoContactSectionHtml(slug, cfg);
   return offerSection(demoOptions(slug, cfg, photoDataUri));
 }

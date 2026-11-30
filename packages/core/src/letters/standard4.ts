@@ -67,16 +67,24 @@ export function letterPriceText(): string {
   return `Festpreis ${p.setup} einmalig, danach ${p.monthly} im Monat, monatlich kündbar. Online erst nach Freigabe.`;
 }
 
-export function standard4Steps(): LetterStandard4['steps'] {
+/** Dritter Schritt ohne Betrag, wenn Preise nur persönlich genannt werden (offers.hidePrices, Betreiber 30.11.2026). */
+export const LETTER_PERSONAL_PRICE_TEXT =
+  'Umfang und Preis bespreche ich vorher persönlich mit Ihnen. Online erst nach Ihrer Freigabe.';
+
+export function standard4Steps(hidePrices = false): LetterStandard4['steps'] {
   return [
     { title: 'Ansehen', text: 'Code scannen, Entwurf in Ruhe ansehen – ohne Kosten und Anmeldung.' },
     { title: 'Anpassen', text: 'Was nicht passt, ändere ich vor dem Kauf – auch das ohne Kosten.' },
-    { title: 'Übernehmen', text: letterPriceText() },
+    { title: 'Übernehmen', text: hidePrices ? LETTER_PERSONAL_PRICE_TEXT : letterPriceText() },
   ];
 }
 
 export const STANDARD4_CALM =
   '**Ansehen kostet nichts und verpflichtet zu nichts.** Wenn Sie die Website behalten möchten, ist die Übernahme kostenpflichtig. Preis und Bedingungen stehen vorher auf der Seite.';
+
+/** Wie STANDARD4_CALM, aber ohne Verweis auf einen Preis auf der Seite (offers.hidePrices). */
+export const STANDARD4_CALM_PERSONAL =
+  '**Ansehen kostet nichts und verpflichtet zu nichts.** Wenn Sie die Website behalten möchten, ist die Übernahme kostenpflichtig. Preis und Bedingungen nenne ich Ihnen vorher persönlich.';
 
 export const STANDARD4_WHY =
   '**Warum ich zuerst baue:** Eine Website beurteilt man am besten, wenn man sie sieht – in Ruhe und ohne Gespräch. Die Bilder sind Beispielbilder, bei Google ist der Entwurf nicht zu finden.';
@@ -179,11 +187,11 @@ export function applyStandard4(data: LetterData, i: Standard4Input): void {
     displayName,
     headlineBefore: 'Ich habe für',
     headlineAfter: 'schon eine Website gebaut – als Entwurf zum Ansehen.',
-    calm: STANDARD4_CALM,
+    calm: i.cfg.offers.hidePrices ? STANDARD4_CALM_PERSONAL : STANDARD4_CALM,
     tag: `Entwurf · Startseite ${displayName}`,
     mobileDataUri: i.mobileDataUri ?? null,
     qrHint: 'Handykamera auf den Code halten.',
-    steps: standard4Steps(),
+    steps: standard4Steps(i.cfg.offers.hidePrices === true),
     until: `**Der Entwurf ist bis ${i.expiresLabel} online.** Danach nehme ich ihn vom Netz. Wenn Sie nichts tun, entstehen Ihnen keine Kosten.`,
     senderTagline: i.industry === 'handwerk' ? 'Websites für Handwerksbetriebe' : 'Websites für lokale Betriebe',
     legalPrefix: 'Unverbindlicher, nicht beauftragter Entwurf.',

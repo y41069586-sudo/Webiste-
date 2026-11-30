@@ -86,6 +86,11 @@ export const appConfigSchema = z.object({
       billingMode: z.enum(['saved_mandate', 'manual_checkout']).optional(),
       /** Tarif „Komplett“ (0 € + 179 €/Monat, 12 Monate) statt Care+ für Neukunden anbieten */
       komplettEnabled: z.boolean().optional(),
+      /**
+       * Betreiber (30.11.2026): keine Preise öffentlich zeigen (Website, Demo, Brief). Preis nur im persönlichen Gespräch
+       * nach individuellem Angebot; die Online-Bestellung mit festem Tarif ist dann gesperrt, „Übernehmen“ führt zum Kontakt.
+       */
+      hidePrices: z.boolean().optional(),
     })
     .default({ activeVersion: 'v4' }),
   pricing: z.object({

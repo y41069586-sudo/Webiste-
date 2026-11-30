@@ -2026,3 +2026,17 @@ Umgesetzt (gezählt mit Abfrage-Zähler im Test):
   Stripe-Webhooks unverändert).
 - Gebaute Demos enthalten teils noch absolute netlify-Links; „Übernehmen“ funktioniert trotzdem (Weiterleitung
   setzt das Einrichtungs-Cookie auf der richtigen Domain). Worker: `.env.worker` auf dieselben Werte umstellen.
+
+## 30.11.2026 – Keine Preise mehr öffentlich (Betreiber)
+
+- Betreiberentscheidung: Preise werden nur noch im persönlichen Gespräch genannt und können je Betrieb abweichen
+  (genannt: ca. 979 € + 29 €/Monat, teils bis ca. 2.000 €). Bezahlt wird nach individuellem, schriftlichem Angebot.
+- Umsetzung über den Schalter `offers.hidePrices` (Einstellung, Standard aus; in Produktion am 30.11.2026 gesetzt):
+  - Demo: Leiste, Kurzblock und Kaufabschnitt ohne Beträge; statt Tarifkarten ein Kontaktabschnitt (Telefon, E-Mail).
+  - „Website übernehmen“: Klick wird gezählt und gemeldet (`cta_click`), dann Kontaktseite statt Online-Kauf.
+    `getCheckoutContext` liefert `disabled` mit `personalOffer` – ein Online-Kauf zum festen Tarif ist gesperrt.
+  - Brief (Vorlage 4/5): dritter Schritt und Beruhigungssatz ohne Betrag; Wahrheits-Check sperrt dann jeden Betrag.
+  - AGB-Entwurf Ziffer 4: Vergütung laut individuellem Angebot in Textform statt fester Beträge.
+  - Landingpage seitenwerk.world: Preisblock wird zu „Leistungen“, FAQ ohne Beträge; Bau-Prüfung meldet Beträge.
+- Offen für den Betreiber: Zahlungsweg für individuelle Preise (z. B. Stripe-Zahlungslink oder Rechnung); das automatische
+  Onboarding nach Stripe-Checkout greift dabei nicht von selbst.

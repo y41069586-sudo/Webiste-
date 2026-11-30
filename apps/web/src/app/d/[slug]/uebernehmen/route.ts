@@ -1,6 +1,11 @@
 import {
   appUrl,
   beginCheckoutDraft,
+  demoContactSectionHtml,
+  getConfig,
+  getDb,
+  notifyInterest,
+  recordEvent,
   getCheckoutContext,
   setupCookieName,
   SETUP_TTL_SECONDS,
@@ -19,6 +24,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (ctx.state === 'ordered') return Response.redirect(appUrl(`/checkout/${slug}`), 303);
   if (ctx.state === 'not_found' || ctx.state === 'gone') return Response.redirect(appUrl(`/d/${slug}`), 302);
   const meta = requestMetaFrom(req.headers);
+  // Preise nur im persönlichen Angebot (Betreiber 30.11.2026): Klick zählen und melden, dann Kontakt statt Online-Kauf
+  if (ctx.state === 'disabled' && ctx.personalOffer) {
+    const { leadId, businessName } = ctx.personalOffer;
+    if (!meta.isBot && (await recordEvent(getDb(), { leadId, type: 'cta_click', req: meta }).catch(() => false)))
+      await notifyInterest(leadId, 'cta_click', meta).catch(() => undefined);
+    const cfg = await getConfig();
+    return simplePage(
+      `Website für ${businessName}`,
+      `${demoContactSectionHtml(slug, cfg)}<p style="text-align:center"><a href="/d/${encodeURIComponent(slug)}">Zurück zum Entwurf</a></p>`,
+      200,
+    );
+  }
   // Tempo (19.11.2026): Zählung und Mail NICHT hier per after() – sonst ist diese Serverinstanz noch beschäftigt, wenn
   // der Browser Millisekunden später /einrichten lädt, und Netlify startet eine zweite, kalte Instanz (gemessen 8,9 s).
   // Die Einrichtungsseite erledigt das nach ihrer Antwort (?klick=1); dort liest der Kunde erst, bevor er weiterklickt.

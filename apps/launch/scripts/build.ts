@@ -43,7 +43,8 @@ async function loadConfig(): Promise<AppConfig> {
     data = await response.json();
   }
   return publicOperatorSettings(
-    appConfigSchema.parse(deepMerge(deepMerge(fallback, data), { offers: { activeVersion: 'v4' } })),
+    // 30.11.2026: Preise nur im persönlichen Angebot (Betreiber)
+    appConfigSchema.parse(deepMerge(deepMerge(fallback, data), { offers: { activeVersion: 'v4', hidePrices: true } })),
     DEFAULT_CONFIG.sender,
   );
 }
@@ -73,7 +74,8 @@ const FAQ: [string, string][] = [
   ],
   [
     'Was kostet die Website, wenn ich sie übernehme?',
-    `Einmalig ${V.SETUP} für Einrichtung und Anpassung. Danach ${V.BASIS} im Monat (Basis) oder insgesamt ${V.CARE} im Monat (Care+, mit bis zu 60 Minuten kleinen Änderungen). Eine verfügbare .de-Domain bis ${V.DOMAIN_MAX} im Jahr ist enthalten.`,
+    // Betreiber 30.11.2026: keine Preise öffentlich – Preis nur im persönlichen, schriftlichen Angebot
+    'Das hängt vom Umfang ab. Sie bekommen vor jeder Bestellung ein schriftliches Angebot mit dem einmaligen Preis für die Einrichtung und dem Monatsbetrag für Hosting und Wartung. Eine verfügbare .de-Domain ist enthalten.',
   ],
   [
     'Ab wann zahle ich die Monatsgebühr – und wie lange?',
@@ -217,7 +219,7 @@ function legalPage(markdown: string) {
 
 /* ---------- Rechtstexte ---------- */
 
-const legal = legalDrafts(cfg);
+const legal = legalDrafts(cfg, { adopt: true });
 const formsPrivacy = `## 15. Anfrage- und Entfernen-Formular dieser Seite
 
 Wenn Sie über diese Seite einen kostenlosen Entwurf anfragen, verarbeiten wir den Namen Ihres Betriebs, den Ort, Ihre E-Mail-Adresse, Ihre Bestätigung zu Unternehmereigenschaft und Datenschutzhinweis sowie den Zeitpunkt der Anfrage. Zweck ist, den angefragten Entwurf zu erstellen und Ihnen den Link zu schicken. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Maßnahmen auf Ihre Anfrage). Ihre E-Mail-Adresse nutzen wir nur für diese Anfrage und die zugehörige Kommunikation, nicht für Newsletter.
@@ -267,7 +269,9 @@ for (const [route, html] of Object.entries({ ...pages, '/404': notFound })) {
   findings.push(...checkPublicPage(route, html));
   if (/\{\{[A-Z_]+\}\}/.test(html)) findings.push(`${route}: unersetzter Platzhalter`);
 }
-if (!/597\s€/.test(pages['/']!.replace(/\u00a0/g, ' '))) findings.push('/: aktuelle Einrichtung 597 € fehlt');
+// Betreiber 30.11.2026: keine Preise auf der öffentlichen Seite (Muster-Betriebe ausgenommen, die liegen unter /muster/)
+if (/\d[\d.]*\s?€/.test(pages['/']!.replace(/\u00a0/g, ' ').replace(/Ansehen: <b>0 €<\/b>|>0 €</g, '')))
+  findings.push('/: Preisangabe gefunden – Preise nennen wir nur im persönlichen Angebot');
 if (findings.length) {
   console.error(`Export gesperrt – ${findings.length} Befund(e):\n  ${findings.join('\n  ')}`);
   process.exit(1);

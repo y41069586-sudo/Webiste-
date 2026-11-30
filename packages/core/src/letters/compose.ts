@@ -164,7 +164,10 @@ export function letterTruthBlocklist(cfg: AppConfig): string[] {
           'nur noch kurz',
           'nur noch bis',
           // Beträge sind im Brief gesperrt – außer den beiden Festpreisen des Basis-Tarifs (Betreiber 20.11.2026)
-          `(?<![\\d.,])(?!(?:${V4_PRICES.setupCents / 100}|${V4_PRICES.basisCents / 100})\\s*€)\\d[\\d.,]*\\s*(?:€|Euro\\b|EUR\\b)`,
+          // 30.11.2026: bei offers.hidePrices gar keine Beträge im Brief
+          cfg.offers.hidePrices
+            ? `(?<![\\d.,])\\d[\\d.,]*\\s*(?:€|Euro\\b|EUR\\b)`
+            : `(?<![\\d.,])(?!(?:${V4_PRICES.setupCents / 100}|${V4_PRICES.basisCents / 100})\\s*€)\\d[\\d.,]*\\s*(?:€|Euro\\b|EUR\\b)`,
           'Care\\+',
         ]
       : []),
@@ -242,7 +245,11 @@ export function placeholderValues(i: ComposeInput): string[] {
       ...(usesStandard4(i) && i.personalization ? [i.personalization.businessName] : []),
       // Vorlage 5 nennt die Frist ohne Jahr („bis 17. Dezember online“)
       ...(usesStandard4(i)
-        ? [i.expiresLabel.replace(/\s+\d{4}$/, ''), letterPriceText(), letterPrices().setup, letterPrices().monthly]
+        ? [
+            i.expiresLabel.replace(/\s+\d{4}$/, ''),
+            // Beträge nur, wenn sie im Brief auch genannt werden (offers.hidePrices: kein Preis im Brief)
+            ...(i.cfg.offers.hidePrices ? [] : [letterPriceText(), letterPrices().setup, letterPrices().monthly]),
+          ]
         : []),
       ...(i.personalization
         ? reviewedLetterDetails(i.personalization)

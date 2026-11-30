@@ -15,6 +15,9 @@ export function legalDrafts(cfg: AppConfig, opts: { adopt?: boolean } = {}) {
   // Garantie-Abschnitte nur, solange eine Garantie angeboten wird; nachfolgende Ziffern rücken auf
   const g = cfg.guarantee.enabled;
   const after = (n: number) => (g ? n : n - 1);
+  // Betreiber 30.11.2026: Preise nur im persönlichen Angebot (offers.hidePrices) – keine festen Beträge in den AGB
+  const personalPriceClause =
+    'Die Vergütung – die einmalige Einrichtung und der monatliche Betrag für Hosting, SSL, Wartung und Support – ergibt sich aus dem individuellen Angebot, das der Kunde vor Vertragsschluss in Textform erhält. Der monatliche Betrag beginnt mit dem bestätigten Go-Live. Laufzeit und Kündigungsfrist stehen im Angebot; ohne abweichende Vereinbarung ist der Monatsvertrag monatlich kündbar.';
   const draft = opts.adopt
     ? 'Stand: 28. Oktober 2026.'
     : 'Stand: 27. Oktober 2026. Verbindliche Bestellungen werden derzeit noch nicht angenommen.';
@@ -160,13 +163,17 @@ Der Kunde liefert zutreffende Unternehmens-, Kontakt- und Rechtsangaben sowie re
 
 ## 4. Preise und steuerliche Angaben
 
-Basis: ${p.oneTime} einmalige Einrichtung zuzüglich ${p.basis} monatlich für Hosting, SSL und technischen Basis-Support bei Betriebsstörungen.
+${
+  cfg.offers.hidePrices
+    ? personalPriceClause
+    : `Basis: ${p.oneTime} einmalige Einrichtung zuzüglich ${p.basis} monatlich für Hosting, SSL und technischen Basis-Support bei Betriebsstörungen.
 
 Care+ (für bestehende Bestellungen und solange angeboten): ${p.oneTime} einmalige Einrichtung dazu insgesamt ${p.carePlus}/Monat. Die Basisleistung ist vollständig enthalten; es werden keine weiteren ${p.basis} zusätzlich berechnet.
 
 Komplett (sofern angeboten): keine Einrichtungsgebühr; ${formatEuroShort(v4Offer('komplett').monthlyCents)} monatlich für Erstellung, Hosting, SSL, Betreuung und die in Ziffer 7 beschriebenen Leistungen. Mindestlaufzeit ${v4Offer('komplett').minTermMonths} Monate ab der ersten Abbuchung; die Mindestvergütung beträgt ${formatEuroShort(v4Offer('komplett').monthlyCents * v4Offer('komplett').minTermMonths)}. Danach läuft der Vertrag zum selben Preis weiter und ist monatlich kündbar.
 
-Rechnerische Übersicht bei zwölf vollständig berechneten Monaten: Basis ${formatEuroShort(v4FirstYearCents('basis'))}, Care+ ${formatEuroShort(v4FirstYearCents('care_plus'))}, Komplett ${formatEuroShort(v4Offer('komplett').monthlyCents * 12)}. Für Basis und Care+ begründet dies keine Mindestlaufzeit oder Vorauszahlungspflicht.
+Rechnerische Übersicht bei zwölf vollständig berechneten Monaten: Basis ${formatEuroShort(v4FirstYearCents('basis'))}, Care+ ${formatEuroShort(v4FirstYearCents('care_plus'))}, Komplett ${formatEuroShort(v4Offer('komplett').monthlyCents * 12)}. Für Basis und Care+ begründet dies keine Mindestlaufzeit oder Vorauszahlungspflicht.`
+}
 
 ${taxClause} Änderungen des Steuerstatus ändern bestehende vereinbarte Gesamtpreise nicht automatisch.
 

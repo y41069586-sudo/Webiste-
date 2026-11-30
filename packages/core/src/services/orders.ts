@@ -82,7 +82,11 @@ export type CheckoutContext =
   | { state: 'ordered'; paymentState: 'paid' | 'processing' }
   | { state: 'gone' }
   | { state: 'not_found' }
-  | { state: 'disabled'; reason: string };
+  | { state: 'disabled'; reason: string; personalOffer?: { leadId: string; businessName: string } };
+
+/** Hinweis, wenn Preise nur im persönlichen Angebot genannt werden (offers.hidePrices). */
+export const PERSONAL_OFFER_REASON =
+  'Den Preis bespreche ich persönlich mit Ihnen – je nach Umfang Ihrer Website. Eine Online-Bestellung ist dafür nicht nötig.';
 
 /** Bestellen ist nur möglich, wenn ein echter Zahlungsanbieter aktiv ist (Mock nur außerhalb der Produktion). */
 export function checkoutAvailability(): { ok: true; mode: 'live' | 'test' | 'mock' } | { ok: false; reason: string } {
@@ -118,6 +122,13 @@ export async function getCheckoutContext(slug: string, db: DbOrTx = getDb()): Pr
   ]);
   // Kein Onboarding-Link hier: der Demo-Link ist halböffentlich, der Link geht nur per E-Mail an den Käufer
   if (paid) return { state: 'ordered', paymentState: paid.status === 'paid' ? 'paid' : 'processing' };
+  // Preise nur im persönlichen Angebot: kein Kauf zu einem festen Online-Tarif (Betreiber 30.11.2026)
+  if (cfg.offers.hidePrices)
+    return {
+      state: 'disabled',
+      reason: PERSONAL_OFFER_REASON,
+      personalOffer: { leadId: found.lead.id, businessName: found.lead.businessName },
+    };
   if (!avail.ok) return { state: 'disabled', reason: avail.reason };
   if (avail.mode === 'live' && found.lead.source === 'mock')
     return { state: 'disabled', reason: 'Dies ist eine Testvorschau. Dafür ist keine kostenpflichtige Bestellung möglich.' };
@@ -399,7 +410,8 @@ export async function startHostedCheckout(
     const locked = await tx.execute(
       sql`SELECT l.id FROM leads l JOIN demos d ON d.lead_id = l.id WHERE d.slug = ${slug} LIMIT 1 FOR UPDATE OF l`,
     );
-    if (!locked.rows.length) return { result: { ok: false, error: 'Dieser Entwurf ist nicht mehr verfügbar.' } as StartCheckoutResult };
+    if (!locked.rows.length)
+      return { result: { ok: false, error: 'Dieser Entwurf ist nicht mehr verfügbar.' } as StartCheckoutResult };
     return startHostedCheckoutLocked(slug, planRaw, meta, tx, consent);
   });
   // Zählung, Protokoll und Benachrichtigung erst nach dem Commit und nach der Antwort (Betrieb wartet nicht darauf)
