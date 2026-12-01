@@ -2,7 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getEnv, login, SESSION_COOKIE } from '@wbm/core';
+import { getConfig, getEnv, login, SESSION_COOKIE } from '@wbm/core';
 import { clientIpFrom, dailyIpHash } from '@/lib/request';
 
 export interface LoginState {
@@ -11,12 +11,17 @@ export interface LoginState {
 
 export async function loginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
   const h = await headers();
-  const res = await login({
-    email: String(form.get('email') ?? ''),
-    password: String(form.get('password') ?? ''),
-    totp: String(form.get('totp') ?? ''),
-    clientKey: dailyIpHash(clientIpFrom(h)),
-  });
+  const cfg = await getConfig();
+  const res = await login(
+    {
+      email: String(form.get('email') ?? ''),
+      password: String(form.get('password') ?? ''),
+      totp: String(form.get('totp') ?? ''),
+      clientKey: dailyIpHash(clientIpFrom(h)),
+    },
+    undefined,
+    { totpOnly: cfg.adminAuth.totpOnly, sessionDays: cfg.adminAuth.sessionDays },
+  );
   if (!res.ok) {
     return {
       error:

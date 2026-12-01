@@ -50,20 +50,31 @@ export async function createAdmin(
 /**
  * Login mit Passwort + TOTP. Rate-Limit: 5 Versuche / 15 Minuten je Client-Hash
  * und 20 / Stunde global für das Konto.
+ *
+ * `options.totpOnly` (Betreiberwunsch): nur der Code aus der Authenticator-App, ohne Passwort. Da nur ein Admin
+ * vorgesehen ist, wird dann der einzige Admin verwendet. `options.sessionDays`: wie lange die Sitzung gilt.
  */
 export async function login(
   input: { email: string; password: string; totp: string; clientKey: string },
   db: DbOrTx = getDb(),
+  options: { totpOnly?: boolean; sessionDays?: number } = {},
 ): Promise<LoginResult> {
   const perClient = await rateLimit(db, `login:client:${input.clientKey}`, 5, 15 * 60);
   const perAccount = await rateLimit(db, `login:account`, 20, 60 * 60);
   if (!perClient.allowed || !perAccount.allowed) return { ok: false, reason: 'rate_limited' };
 
-  const admin = await db.query.adminUsers.findFirst({ where: eq(adminUsers.email, input.email.trim().toLowerCase()) });
-  // Immer Passwort prüfen (gleichmäßige Laufzeit, kein Nutzer-Enumeration)
-  const pwOk = await verifyPassword(input.password, admin?.passwordHash ?? 'scrypt$32768$8$1$AAAA$AAAA');
-  if (!admin || !pwOk) {
-    await audit(db, { entity: 'admin', entityId: admin?.id ?? 'unknown', action: 'login_failed', actor: 'public:login' });
+  // Nur-TOTP: den einzigen Admin nehmen (E-Mail/Passwort entfallen); sonst per E-Mail suchen und Passwort prüfen.
+  const admin = options.totpOnly
+    ? await db.query.adminUsers.findFirst()
+    : await db.query.adminUsers.findFirst({ where: eq(adminUsers.email, input.email.trim().toLowerCase()) });
+  if (!options.totpOnly) {
+    // Immer Passwort prüfen (gleichmäßige Laufzeit, kein Nutzer-Enumeration)
+    const pwOk = await verifyPassword(input.password, admin?.passwordHash ?? 'scrypt$32768$8$1$AAAA$AAAA');
+    if (!admin || !pwOk) {
+      await audit(db, { entity: 'admin', entityId: admin?.id ?? 'unknown', action: 'login_failed', actor: 'public:login' });
+      return { ok: false, reason: 'invalid' };
+    }
+  } else if (!admin) {
     return { ok: false, reason: 'invalid' };
   }
   if (!input.totp) return { ok: false, reason: 'totp_required' };
@@ -74,7 +85,10 @@ export async function login(
   }
 
   const token = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(Date.now() + SESSION_HOURS * 3600 * 1000);
+  const sessionMs = Math.round(
+    (options.sessionDays && options.sessionDays > 0 ? options.sessionDays * 24 : SESSION_HOURS) * 3600 * 1000,
+  );
+  const expiresAt = new Date(Date.now() + sessionMs);
   await db.update(adminUsers).set({ lastTotpStep: step, lastLoginAt: new Date() }).where(eq(adminUsers.id, admin.id));
   await db.insert(adminSessions).values({ id: sha256(token), adminId: admin.id, expiresAt });
   await db.delete(adminSessions).where(lt(adminSessions.expiresAt, new Date()));

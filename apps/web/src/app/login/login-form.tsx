@@ -6,25 +6,29 @@ import { loginAction, type LoginState } from './actions';
 const input =
   'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
 
-export function LoginForm() {
+export function LoginForm({ totpOnly = false }: { totpOnly?: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
   return (
     <form action={action} className="space-y-4">
-      <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium">
-          E-Mail
-        </label>
-        <input id="email" name="email" type="email" autoComplete="username" required className={input} />
-      </div>
-      <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium">
-          Passwort
-        </label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required className={input} />
-      </div>
+      {totpOnly ? null : (
+        <>
+          <div>
+            <label htmlFor="email" className="mb-1 block text-sm font-medium">
+              E-Mail
+            </label>
+            <input id="email" name="email" type="email" autoComplete="username" required className={input} />
+          </div>
+          <div>
+            <label htmlFor="password" className="mb-1 block text-sm font-medium">
+              Passwort
+            </label>
+            <input id="password" name="password" type="password" autoComplete="current-password" required className={input} />
+          </div>
+        </>
+      )}
       <div>
         <label htmlFor="totp" className="mb-1 block text-sm font-medium">
-          2FA-Code
+          Code aus der Authenticator-App
         </label>
         <input
           id="totp"
@@ -34,6 +38,7 @@ export function LoginForm() {
           pattern="[0-9 ]{6,7}"
           maxLength={7}
           required
+          autoFocus={totpOnly}
           className={input}
         />
       </div>

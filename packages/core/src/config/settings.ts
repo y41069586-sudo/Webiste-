@@ -297,6 +297,18 @@ export const appConfigSchema = z.object({
   onboarding: z.object({
     includedChangeRounds: z.number().int().min(0),
   }),
+  /** Anmeldung am Admin-Dashboard (Betreiberwunsch 01.12.2026). */
+  adminAuth: z
+    .object({
+      /**
+       * Anmeldung nur mit dem Code aus der Authenticator-App, ohne Passwort. Da es nur einen Admin gibt, genügt
+       * der TOTP-Code (Besitz des Geräts); Rate-Limit bleibt. Standard aus (Passwort + Code).
+       */
+      totpOnly: z.boolean().default(false),
+      /** Angemeldet bleiben für so viele Tage (Standard 0,5 = 12 Stunden). */
+      sessionDays: z.number().min(0.5).max(90).default(0.5),
+    })
+    .default({ totpOnly: false, sessionDays: 0.5 }),
   letter: z.object({
     color: z.boolean(),
     /** Pingen delivery_product: z. B. cheap | fast | bulk | premium | registered */
@@ -885,6 +897,10 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   onboarding: {
     includedChangeRounds: 2,
+  },
+  adminAuth: {
+    totpOnly: false,
+    sessionDays: 0.5,
   },
   letter: {
     color: true,
