@@ -431,7 +431,9 @@ async function findLeadsRun(opts: FindLeadsOptions): Promise<FindLeadsSummary> {
       newAppearance,
       excludedIndustry,
     });
-    if (src.signal && prelim.qualified && place.street && place.houseNumber && place.postalCode) {
+    // Google nur fragen, wenn die Bewertung das Einzige ist, was noch fehlt (sonst Kosten für ohnehin abgelehnte Betriebe)
+    const onlyRatingMissing = prelim.reasons.every((r) => r === 'no_rating_data');
+    if (src.signal && onlyRatingMissing && place.street && place.houseNumber && place.postalCode) {
       try {
         await assertBudgetAvailable('places_api', 4);
         const sig = await src.signal.lookupSignal(place.name, place.street, place.houseNumber, place.postalCode, city);
