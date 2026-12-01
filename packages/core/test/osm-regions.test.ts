@@ -18,3 +18,21 @@ describe('Karten je Bundesland', () => {
     expect(regionOfCity('Köln')?.key).toBe('nordrhein-westfalen');
   });
 });
+
+describe('Orte ohne Bundesland-Karte', () => {
+  it('werden über den Ausweich gesucht statt still 0 Treffer zu liefern', async () => {
+    const { OsmRegionsLeadSource } = await import('../src/providers/lead-source/regions-source');
+    const calls: string[] = [];
+    const fallback = {
+      kind: 'osm' as const,
+      async search(q: { city: string }) {
+        calls.push(q.city);
+        return { places: [], requests: 1, costCents: 0 };
+      },
+    };
+    const src = new OsmRegionsLeadSource('/tmp/wbm-osm-test', { userAgent: 't', baseTags: [], fallback } as never);
+    const res = await src.search({ city: 'Thum', branch: { key: 'dachdecker', osmTags: [] } } as never);
+    expect(calls).toEqual(['Thum']);
+    expect(res.requests).toBe(1);
+  });
+});

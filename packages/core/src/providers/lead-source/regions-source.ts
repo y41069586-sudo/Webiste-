@@ -7,7 +7,8 @@ type Base = Omit<OsmExtractOptions, 'url' | 'dir'>;
 
 /**
  * Eine Lead-Quelle für alle Bundesländer: jede Stadt wird über ihr Bundesland gesucht. Pro Land eigener Index auf der
- * Platte; im Speicher bleibt nur das zuletzt benutzte Land (Servergrenze). Ohne Zuordnung: keine Treffer, keine Warnung.
+ * Platte; im Speicher bleibt nur das zuletzt benutzte Land (Servergrenze). Orte ohne Zuordnung (kleine Städte und
+ * Gemeinden, 01.12.2026) werden über den Ausweich (Overpass) gesucht statt still zu 0 Treffern zu führen.
  * Anfragen laufen nacheinander, damit nie zwei Kartenauswertungen gleichzeitig Speicher brauchen.
  */
 export class OsmRegionsLeadSource implements LeadSource {
@@ -15,8 +16,10 @@ export class OsmRegionsLeadSource implements LeadSource {
   private active?: string;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly sources: Map<string, OsmExtractLeadSource>;
+  private readonly fallback?: LeadSource;
 
   constructor(dirRoot: string, base: Base, regions: OsmRegion[] = OSM_REGIONS) {
+    this.fallback = base.fallback;
     this.sources = new Map(
       regions.map((r) => [r.key, new OsmExtractLeadSource({ ...base, url: r.url, dir: path.join(dirRoot, r.key) })]),
     );
@@ -30,7 +33,7 @@ export class OsmRegionsLeadSource implements LeadSource {
 
   async search(query: LeadSearchQuery): Promise<LeadSearchResult> {
     const region = regionOfCity(query.city);
-    if (!region) return { places: [], requests: 0, costCents: 0 };
+    if (!region) return this.fallback ? this.fallback.search(query) : { places: [], requests: 0, costCents: 0 };
     return this.serial(async () => {
       if (this.active && this.active !== region.key) this.sources.get(this.active)?.release();
       this.active = region.key;
