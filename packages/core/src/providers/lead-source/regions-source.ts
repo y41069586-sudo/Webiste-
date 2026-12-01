@@ -33,7 +33,11 @@ export class OsmRegionsLeadSource implements LeadSource {
 
   async search(query: LeadSearchQuery): Promise<LeadSearchResult> {
     const region = regionOfCity(query.city);
-    if (!region) return this.fallback ? this.fallback.search(query) : { places: [], requests: 0, costCents: 0 };
+    if (!region) {
+      if (!this.fallback) return { places: [], requests: 0, costCents: 0 };
+      // Viele kleine Orte: ein gemeinsamer Deutschland-Abruf je Branche statt einer langsamen Abfrage je Ort
+      return this.fallback.searchNational ? this.fallback.searchNational(query) : this.fallback.search(query);
+    }
     return this.serial(async () => {
       if (this.active && this.active !== region.key) this.sources.get(this.active)?.release();
       this.active = region.key;

@@ -90,6 +90,11 @@ export interface LeadSearchResult {
 export interface LeadSource {
   readonly kind: LeadSourceKind;
   search(query: LeadSearchQuery): Promise<LeadSearchResult>;
+  /**
+   * Optional: Orte ohne eigene Karte. Ein einziger Abruf je Branche für ganz Deutschland, danach Antworten je Ort aus
+   * dem Speicher (viele kleine Orte; Einträge ohne addr:city fehlen dabei).
+   */
+  searchNational?(query: LeadSearchQuery): Promise<LeadSearchResult>;
   /** Einzelnen Eintrag neu laden (z. B. für Cache-Auffrischung). */
   refresh?(sourceId: string): Promise<{ place: RawPlace | null; costCents: number }>;
 }

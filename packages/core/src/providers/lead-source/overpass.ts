@@ -96,6 +96,27 @@ function q(s: string): string {
   return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+/** Ein Abruf für ganz Deutschland (Bundesgebiet) je Branche; Einträge ohne addr:city werden später verworfen. */
+export function buildNationalOverpassQuery(osmTags: LeadSearchQuery['branch']['osmTags'], timeoutSec = 180): string {
+  const filters = osmTags
+    .map((t) => {
+      const extra = Object.entries(t.extra ?? {})
+        .map(([k, v]) => `[${q(k)}=${q(v)}]`)
+        .join('');
+      const exclude = Object.entries(t.exclude ?? {})
+        .map(([k, v]) => `[${q(k)}!~${q(`^(${v})$`)}]`)
+        .join('');
+      return `  nwr[${q(t.key)}=${q(t.value)}]${extra}${exclude}["addr:city"](area.de);`;
+    })
+    .join('\n');
+  return `[out:json][timeout:${timeoutSec}];
+area["ISO3166-1"="DE"]["admin_level"="2"]->.de;
+(
+${filters}
+);
+out center tags meta;`;
+}
+
 export function buildOverpassQuery(
   city: string,
   osmTags: LeadSearchQuery['branch']['osmTags'],
@@ -240,6 +261,47 @@ export class OverpassLeadSource implements LeadSource {
       .split(',')
       .map((e) => e.trim())
       .filter(Boolean);
+  }
+
+  private readonly national = new Map<string, Promise<RawPlace[]>>();
+
+  /** Gemeinsamer Abruf je Branche; schlägt er fehl, wird er beim nächsten Ort erneut versucht. */
+  private loadNational(osmTags: LeadSearchQuery['branch']['osmTags']): Promise<RawPlace[]> {
+    const key = JSON.stringify(osmTags);
+    let p = this.national.get(key);
+    if (!p) {
+      const ql = buildNationalOverpassQuery(osmTags);
+      p = (async () => {
+        let lastErr: unknown;
+        for (const endpoint of this.endpoints) {
+          try {
+            const data = await this.post(endpoint, ql);
+            return (data.elements ?? [])
+              .filter((el) => el.type !== 'area')
+              .map((el) => osmElementToPlace(el, ''))
+              .filter((x): x is RawPlace => x !== null);
+          } catch (err) {
+            lastErr = err;
+            logger.warn(
+              { endpoint: new URL(endpoint).host, err: err instanceof Error ? err.message : String(err) },
+              'overpass: Deutschland-Abruf fehlgeschlagen',
+            );
+          }
+        }
+        throw lastErr instanceof Error ? lastErr : new Error('Overpass nicht erreichbar');
+      })();
+      this.national.set(key, p);
+      p.catch(() => this.national.delete(key));
+    }
+    return p;
+  }
+
+  async searchNational(query: LeadSearchQuery): Promise<LeadSearchResult> {
+    const all = await this.loadNational(query.branch.osmTags);
+    const norm = (v: string) => v.trim().toLocaleLowerCase('de-DE');
+    const want = norm(query.city);
+    const places = all.filter((p) => norm(p.city ?? '') === want);
+    return { places, requests: 0, costCents: 0 };
   }
 
   async search(query: LeadSearchQuery): Promise<LeadSearchResult> {
