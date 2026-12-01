@@ -26,3 +26,6 @@ apps/web/out/
 !.env.worker.example
 infra/vps/__pycache__/
 apps/web/public/notfall/
+
+# Netlify build-/deploy-Artefakte (lokal beim Veröffentlichen erzeugt)
+.netlify/
