@@ -26,7 +26,68 @@ Grundlage: das Video mit dem 8-Schritte-Schema (Opener, Reason, Motivation, Reve
 
 ---
 
-## 2. Das Skript
+## 2. Der ganze Anruf am Stück (genau wie sein Beispiel-Anruf)
+
+So läuft der Anruf, Satz für Satz nach dem Aufbau seines Anrufs mit Kelly. Beispiel: Dachdecker Müller. **Wichtig:** Nur Betriebe anrufen, für die die Demo-Seite schon fertig ist.
+
+> **Müller:** „Müller, Dachdeckerei?“
+>
+> **Du:** „Hallo, Herr Müller.“
+>
+> **Müller:** „Ja, wer ist da?“
+>
+> **Du:** „Herr Müller, mein Name ist [Vorname]. Ich sag's Ihnen gleich ehrlich: Ich baue Websites für Handwerker, und ich wollte Sie nur kurz was fragen, bevor Sie auflegen. Wäre das okay?“
+>
+> **Müller:** „Ja, was gibt's?“
+>
+> **Du:** „Danke, das weiß ich zu schätzen. Das ist wahrscheinlich ein Schuss ins Blaue: Ich habe für Ihre Dachdeckerei schon eine Beispiel-Website gebaut, weil Sie [richtig gute Bewertungen haben], aber keine eigene Seite. Ich vermute aber, Sie sagen mir gleich: ‚Brauch ich nicht, ich hab über Empfehlungen genug Arbeit.' Liege ich richtig?“
+>
+> *(Pause. Nichts mehr sagen.)*
+>
+> **Müller:** „Na ja, Arbeit haben wir schon. Aber eigentlich suchen wir seit Monaten einen Gesellen.“
+>
+> **Du:** „Einen Gesellen. Okay, interessant. Ich weiß nicht, ob das bei Ihnen auch so ist, aber Handwerker, die mir das sagen, wollen meistens eins von zwei Dingen: Entweder sie suchen Leute, also Gesellen oder Azubis, oder sie wollen in den ruhigen Monaten mehr Aufträge aus der Gegend. Ist das bei Ihnen auch so, oder ist es was anderes? Nur aus Neugier.“
+>
+> **Müller:** „Eher die Leute. Aufträge haben wir.“
+>
+> **Du:** „Verstehe, also vor allem Leute. … Und ich weiß nicht, ob das so ist, aber ich nehme an, um die Website kümmert sich schon jemand, ein Bekannter oder eine Agentur, die das demnächst für Sie macht. Wäre das richtig?“
+>
+> **Müller:** „Nee, so weit sind wir noch nicht.“
+>
+> **Du:** „Okay. Alles klar, fair genug. Darf ich Ihnen dann einen kurzen Vorschlag machen, bevor ich Sie weiterarbeiten lasse?“
+>
+> **Müller:** „Ja, klar.“
+>
+> **Du:** „Und wenn das für Sie keinen Sinn macht, sagen Sie's mir einfach. Bei so einer Seite stellen sich ja meistens drei Fragen: Was kostet das wirklich, auch später? Wie viel Arbeit habe ich damit? Und hilft mir das überhaupt, einen Gesellen zu finden?
+>
+> Tun wir mal kurz so, als hätten Sie gesagt: ‚Komm, schauen wir uns die Seite zehn Minuten zusammen an.' Und danach wissen Sie genau, was sie kostet, was Sie dafür tun müssten und wie sie Ihnen bei der Suche nach Leuten hilft. Gäbe es da irgendeinen Nachteil, wenn wir uns die mal zusammen anschauen? … Zumal Sie ja nichts entscheiden, außer es macht für Sie wirklich Sinn. Richtig?“
+>
+> **Müller:** „Ja, können wir machen.“
+>
+> **Du:** „Super. Wann passt es Ihnen am besten, eher morgens vor der Arbeit oder nach Feierabend? … Und soll ich Ihnen den Link zur Seite vorher per WhatsApp schicken? Dann können Sie schon mal reinschauen. … Also [Tag], [Uhrzeit]. Danke Ihnen, Herr Müller, bis dann!“
+
+**Seine Sätze → unsere Sätze:**
+
+| Sein Anruf | Unser Anruf | Warum |
+|---|---|---|
+| „I'll be up front. I'm a real estate agent … ask you something before you hung up?“ | „Ich sag's gleich ehrlich: Ich baue Websites für Handwerker … bevor Sie auflegen. Wäre das okay?“ | gleich, nur übersetzt |
+| „This is probably a long shot, but I've got a client looking for a house like yours“ | „Schuss ins Blaue: Ich habe schon eine Beispiel-Website für Sie gebaut“ | sein Grund ist oft erfunden, unserer ist echt |
+| „I'm assuming you're going to tell me you're never moving. Am I right?“ | „Ich vermute, Sie sagen mir gleich: Brauch ich nicht, genug Arbeit. Liege ich richtig?“ | gleiche Technik, bei Handwerkern oft wirklich so |
+| „Typically people that tell me … do so because A or B. Same for you or something else?“ | „Handwerker, die mir das sagen, wollen meistens: Leute finden oder mehr Aufträge. Auch so, oder was anderes?“ | gleich |
+| „I'm assuming you've already hired an agent. Would that be fair?“ | „Ich nehme an, um die Website kümmert sich schon jemand. Wäre das richtig?“ | gleich |
+| „Can I make a quick recommendation before I let you go?“ | „Darf ich einen kurzen Vorschlag machen, bevor ich Sie weiterarbeiten lasse?“ | gleich |
+| „I talk to a lot of people … they have questions like …“ | „Bei so einer Seite stellen sich meistens drei Fragen …“ | ohne „viele Kunden“, solange es keine gibt |
+| „Let's pretend … would there be any downside … knowing you aren't going to make any decisions unless it made sense?“ | „Tun wir mal so … Gäbe es einen Nachteil? … Zumal Sie nichts entscheiden, außer es macht Sinn. Richtig?“ | gleich |
+
+**Zwei Regeln, damit es ehrlich bleibt:**
+- „Handwerker, die mir das sagen, wollen meistens …“ nur sagen, wenn du das in deinen Anrufen wirklich so gehört hast. Sonst: „Ich kann mir vorstellen, dass es dann um eins von zwei Dingen geht: …“
+- Die Bewertungen nur erwähnen, wenn sie wirklich gut sind.
+
+**Wenn er bei der Vermutung nur bestätigt** („Ja, genug Arbeit, brauch ich nicht“): „Verstehe, das ist ja gut. Sucht Ihr Betrieb denn gerade Leute?“ Wenn wieder Nein: freundlich beenden, Sperrliste, nächste Nummer.
+
+---
+
+## 3. Die 8 Schritte einzeln erklärt
 
 `[…]` = vorher ausfüllen. *Kursiv* = warum der Satz da ist.
 
@@ -62,7 +123,7 @@ Dann nach dem Zeitpunkt fragen:
 **Wenn er bestätigt** („Ja, genug Arbeit“):
 > „Verstehe, das ist ja gut. Dann frag ich anders: Wenn Sie sich die Aufträge aussuchen könnten, gäbe es welche, von denen Sie gern mehr hätten?“
 
-Wenn auch da nichts kommt: freundlich beenden (siehe Teil 3). *Ohne Bedarf gibt es keinen Verkauf. Weiter zur nächsten Nummer.*
+Wenn auch da nichts kommt: freundlich beenden (siehe Teil 4). *Ohne Bedarf gibt es keinen Verkauf. Weiter zur nächsten Nummer.*
 
 ### Schritt 4 – Reverse Presumptive Questioning (ist der Weg frei?)
 
@@ -70,7 +131,7 @@ Wenn auch da nichts kommt: freundlich beenden (siehe Teil 3). *Ohne Bedarf gibt 
 
 *Die direkte Frage „Arbeiten Sie schon mit jemandem?“ verleitet zu einer Schutzbehauptung. Die Vermutung lässt ihn locker korrigieren: „Nee, so weit sind wir noch nicht.“*
 
-Wenn wirklich jemand da ist: „Dann passt's ja. Ich will nicht stören. Alles Gute!“ (Teil 3).
+Wenn wirklich jemand da ist: „Dann passt's ja. Ich will nicht stören. Alles Gute!“ (Teil 4).
 
 ### Schritt 5 – Recommendation (um Erlaubnis für einen Vorschlag bitten)
 
@@ -104,7 +165,7 @@ Zum Schluss:
 
 ---
 
-## 3. Typische Antworten
+## 4. Typische Antworten
 
 | Er sagt | Du sagst |
 |---|---|
@@ -121,7 +182,7 @@ Zum Schluss:
 
 ---
 
-## 4. Wie du es sagst (die Hälfte der Wirkung)
+## 5. Wie du es sagst (die Hälfte der Wirkung)
 
 - **Langsam und ruhig.** Kein Verkäufer-Singsang.
 - **Nach jeder Frage Pause.** Die Stille hält er aus, du auch.
@@ -132,7 +193,7 @@ Zum Schluss:
 
 ---
 
-## 5. Strichliste (damit du echte Zahlen bekommst)
+## 6. Strichliste (damit du echte Zahlen bekommst)
 
 | Datum | Wählversuche | Erreicht | Ein Gespräch über 1 Min. | Termine | Variante (A/B) |
 |---|---|---|---|---|---|
