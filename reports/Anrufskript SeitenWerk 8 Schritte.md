@@ -15,20 +15,24 @@ Stand 03.12.2026. Für Handwerksbetriebe ohne Website, 979 € einmalig. Jeder S
 
 ### 1. Opener
 
-> „Hallo Herr [Name], Yusuf hier. Ganz ehrlich: Das ist ein Kaltanruf. Wollen Sie gleich auflegen, oder geben Sie mir 20 Sekunden?“
+**Mit fertiger Demo („Geschenk-Opener“):**
+> „Hallo Herr [Name], Yusuf hier. Ich hab Ihrem Betrieb eine Website gebaut, und Sie wissen noch gar nichts davon. *(kurze Pause)* Ganz ehrlich, das ist ein Kaltanruf. Geben Sie mir 20 Sekunden, dann sag ich Ihnen, warum?“
+
+**Ohne Demo („Google-Frage-Opener“):**
+> „Hallo Herr [Name], Yusuf hier. Kurze Frage: Wissen Sie, was ein neuer Kunde findet, wenn er Ihren Betrieb googelt? *(Pause, ihn antworten lassen)* … Ganz ehrlich, das ist ein Kaltanruf. Geben Sie mir 20 Sekunden, dann sag ich Ihnen, warum ich frage?“
 
 *Pause. Nichts mehr sagen.*
 
-- **Er sagt „20 Sekunden“, „Ja“ oder „Was gibt's?“:** weiter mit Schritt 2. Halte die 20 Sekunden wirklich ein.
-- **Er sagt „Auflegen“:** „Alles klar, danke für die Ehrlichkeit. Schönen Tag noch!“ Dann kommt er auf die Sperrliste.
+- **Er sagt „Ja“, „Was?“ oder „Wie bitte?“:** weiter mit Schritt 2. Halte die 20 Sekunden wirklich ein.
+- **Er sagt „Nein“ oder „Kein Interesse“:** einmal den Link anbieten (siehe Tabelle). Beim zweiten Nein: „Alles klar, schönen Tag noch!“ Dann kommt er auf die Sperrliste.
 
 ### 2. Der Grund (in 20 Sekunden)
 
 **Mit fertiger Demo:**
-> „Danke. Ich ruf Sie an, weil Ihr Betrieb bei Google [4,9] Sterne hat, Respekt. Aber wenn man Sie googelt, findet man keine eigene Website. Deshalb hab ich Ihnen schon eine Beispiel-Seite gebaut, kostenlos. Darf ich Sie dazu kurz was fragen?“
+> „Danke. Ihr Betrieb hat bei Google [4,9] Sterne, Respekt. Aber wer Sie googelt, findet keine eigene Seite, nur den Eintrag. Deshalb hab ich Ihnen eine gebaut, kostenlos und ohne Verpflichtung. Darf ich Sie dazu kurz was fragen?“
 
 **Ohne Demo:**
-> „… Deshalb würde ich Ihnen gern eine Beispiel-Seite bauen, kostenlos. Darf ich Sie dazu kurz was fragen?“
+> „Danke. Ihr Betrieb hat bei Google [4,9] Sterne, Respekt. Aber man findet nur den Eintrag, keine eigene Seite. Ich würde Ihnen gern eine Beispiel-Seite bauen, kostenlos. Darf ich Sie dazu kurz was fragen?“
 
 ### 3. Ja-Kette
 
