@@ -15,7 +15,7 @@ Das beste Skript für SeitenWerk ist kurz: **ehrlicher Rahmen, zwei oder drei ec
 
 ### Schritt 1: Hallo, ehrlich sein, eine Nein-Frage
 
-> „Guten Tag, Herr Müller. Hier ist Yusuf von SeitenWerk aus Dortmund. Sie kennen mich nicht, und ganz ehrlich: Das ist ein Kaltanruf. *(kurz Pause)* Erwische ich Sie gerade mitten in der Arbeit?“
+> „Guten Tag, Herr Müller. Hier ist Yusuf von SeitenWerk. Sie kennen mich nicht, und ganz ehrlich: Das ist ein Kaltanruf. *(kurz Pause)* Erwische ich Sie gerade mitten in der Arbeit?“
 
 *(Pause. Warten. Nichts nachschieben.)*
 
