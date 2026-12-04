@@ -171,6 +171,58 @@ Der Kunde sagt meist: „Ja. Worum geht's denn?“ Daniel beantwortet das **nich
 
 ---
 
+## Teil D0 – Version „Alle Neins vorweg“ (jedes Nein wird rausgeholt, bevor er es sagt)
+
+Daniels Kern ist „anticipate and eliminate“: Jedes der 5 Neins sprichst du selbst an, **bevor** er es sagen kann. Hier sind alle fünf mitten im Skript eingebaut. Die Formulierung wechselt, damit es nicht wie auswendig gelernt klingt.
+
+> **Du:** „Herr Müller?“
+>
+> *(„Ja?“)*
+>
+> „Herr Müller, Yusuf hier, von SeitenWerk.
+>
+> **[Nein „Keine Zeit“]** Bevor Sie sagen, Sie haben keine Zeit: Ich auch nicht, ich hab selbst nur 30 Sekunden, ich bin mitten in meinen Anrufen.
+>
+> Ich ruf an, weil Ihr Betrieb bei Google [4,9] Sterne hat, Respekt. Aber wer Sie googelt, findet keine eigene Website. Deshalb hab ich Ihnen schon eine gebaut.
+>
+> **[Nein „Kein Interesse“]** Und ich will Ihnen jetzt am Telefon nichts verkaufen. Ich will nur, dass Sie sich anschauen, was schon fertig ist. Danach entscheiden Sie selbst.
+>
+> **[Nein „Hab schon jemanden“ + Qualifizierung]** Nur eine Frage, damit ich weiß, dass ich richtig bin: Sie sind der Inhaber, und um eine Website kümmert sich gerade noch keiner, richtig?“
+>
+> *(„Ja, stimmt. Worum geht's?“)*
+>
+> „**[Nein „Brauch ich nicht, genug Arbeit über Empfehlungen“]** Viele Handwerker sagen mir an der Stelle: ‚Brauch ich nicht, ich hab genug Arbeit über Empfehlungen.‘ Genau darum geht's: Wer Sie empfohlen bekommt, googelt Sie meistens kurz, bevor er anruft. Und dann findet er nur den Google-Eintrag, nichts von Ihren Arbeiten.
+>
+> **[Nein „Schicken Sie mir was“]** Am Telefon kann ich's Ihnen eh nicht richtig zeigen, eine Website muss man sehen. Ist es okay, wenn ich Ihnen den Link kurz per WhatsApp schicke, und wir hören uns in ein, zwei Tagen, ob das für Sie überhaupt Sinn macht?“
+>
+> *(„Ja, schicken Sie mal.“)*
+>
+> „Perfekt. Ist das hier Ihre Handynummer für WhatsApp?
+>
+> **[Nein „Was kostet das?“]** Und damit Sie's gleich wissen und nicht rätseln müssen: Wenn sie Ihnen gefällt, kostet sie 979 Euro einmalig. Anschauen kostet gar nichts.
+>
+> **[Zurück ins Gespräch]** Und damit ich Ihnen genau das Richtige schicke: Was wäre Ihnen am wichtigsten? Dass neue Kunden Ihre Arbeiten sehen, mehr Aufträge aus der Gegend, oder Leute und Azubis finden?“
+>
+> *(Er wählt. Du fragst nach. Er redet.)*
+>
+> „Ich schick Ihnen den Link heute noch. Wann hören wir uns kurz, morgen nach Feierabend oder lieber übermorgen?“
+
+**Welches Nein wo rausgeholt wird:**
+
+| Nein | Wo im Skript | Dein Satz |
+|---|---|---|
+| Keine Zeit | gleich nach dem Namen | „Bevor Sie sagen, Sie haben keine Zeit: Ich auch nicht.“ |
+| Kein Interesse | nach dem Grund | „Ich will Ihnen am Telefon nichts verkaufen, nur zeigen, was fertig ist.“ |
+| Hab schon jemanden | in der Qualifizierungsfrage | „… und um eine Website kümmert sich gerade noch keiner, richtig?“ |
+| Brauch ich nicht / genug Empfehlungen | nach seinem ersten Ja | „Viele sagen mir: genug Arbeit über Empfehlungen. Genau darum geht's …“ |
+| Schicken Sie was | vor dem Kontakt | „Am Telefon geht's eh nicht, ich schick's Ihnen.“ |
+| Was kostet das | nach seinem Ja zum Link | „979 Euro einmalig, anschauen kostet nichts.“ |
+
+**Drei Regeln, damit es nicht wie ein Roboter klingt:**
+1. **Nicht jedes Mal „bevor Sie sagen“.** Einmal am Anfang reicht, danach anders formulieren (siehe oben).
+2. **„Viele Handwerker sagen mir …“** nur, wenn du das in deinen Anrufen wirklich oft gehört hast. Hast du, also passt es.
+3. **Nach jeder Frage Pause.** Das Wegräumen der Neins ist nur der Weg, das Ziel ist, dass **er** redet.
+
 ## Teil D – Das ganze Skript am Stück (1:1 nach Daniel G)
 
 > „Herr Müller?“
