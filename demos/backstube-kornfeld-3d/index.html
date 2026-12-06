@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backstube Kornfeld · Bäckerei & Café in Leipzig-Plagwitz (3D-Demo)</title>
+<meta name="description" content="Bäckerei & Café in Leipzig-Plagwitz, seit 1962. Sauerteig 48 Stunden geführt, Mehl aus der Mühle in Wurzen. Brot vorbestellen: 0341 1234567.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2E4A3B">
+<script>
+/* 3D-Modus vor dem ersten Bild festlegen; ohne Modul nach 5 s zurück zur statischen Seite */
+(function(d){if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGL2RenderingContext){d.classList.add("dreid");setTimeout(function(){if(!window.__k3d)d.classList.remove("dreid")},5000)}})(document.documentElement);
+</script>
+<link rel="modulepreload" href="assets/js/app.js">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/familjen-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Young Serif";src:url(assets/fonts/young-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(assets/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(assets/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(assets/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+:root{
+  --gruen:#2E4A3B;      /* Markise */
+  --gruen-tief:#233A2E;
+  --klinker:#8E3B23;    /* Fassade */
+  --klinker-tief:#74301C;
+  --eiche:#B88A55;      /* Tresen */
+  --papier:#F0EBE0;     /* Fliesen */
+  --papier-2:#E6DECF;
+  --tinte:#211E1A;
+  --grau:#5E574D;
+  --serif:"Young Serif",Georgia,serif;
+  --sans:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --rand:clamp(20px,5vw,72px);
+  --bogen:12px;         /* Radius eines Markisen-Bogens */
+  /* Bewegungs-Tokens: eine Kurve, kurze Feedback-Zeiten, Hero-Sequenz < 900 ms */
+  --ease:cubic-bezier(.25,.46,.45,.94);
+  --dauer:.6s; --versatz:30ms;
+  --feedback:.12s; --rein:.28s; --raus:.2s;
+  interpolate-size:allow-keywords;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
+body{margin:0;background:var(--papier);color:var(--tinte);font:400 1.0625rem/1.55 var(--sans);font-synthesis:none;text-rendering:optimizeLegibility}
+/* feines Mehlkorn als einzige Texturebene */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;margin:0;letter-spacing:-.01em}
+p{margin:0}
+:focus-visible{outline:3px solid var(--klinker);outline-offset:3px}
+.auf-gruen :focus-visible{outline-color:var(--papier)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fehlt{font:500 .8125rem/1.4 var(--sans);background:#FFF6D6;color:#5A4300;border:1px dashed #A88A2A;padding:.15em .45em;border-radius:3px;display:inline-block}
+.etikett{font:600 .75rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+
+/* ---------- Demo-Hinweis ---------- */
+.demo-streifen{background:var(--tinte);color:var(--papier);font:500 .75rem/1.3 var(--sans);padding:.45rem var(--rand);display:flex;gap:.75rem;justify-content:space-between;flex-wrap:wrap}
+.demo-streifen b{font-weight:600;color:#E9C892}
+
+/* ---------- Header = Markise ---------- */
+.markise{position:sticky;top:0;z-index:50;background:var(--gruen);color:var(--papier);transition:transform .3s}
+.markise::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--bogen);
+  background:radial-gradient(circle at var(--bogen) 0,var(--gruen) calc(var(--bogen) - .5px),transparent var(--bogen)) 0 0/calc(var(--bogen)*2) var(--bogen) repeat-x}
+.markise-innen{display:flex;align-items:center;gap:1.25rem;padding:.7rem var(--rand) .55rem;min-height:60px}
+.wortmarke{display:flex;flex-direction:column;text-decoration:none;line-height:1;margin-right:auto}
+.wortmarke span:first-child{font:400 1.6rem/1 var(--serif);letter-spacing:-.01em}
+.wortmarke span:last-child{font:500 .6875rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;margin-top:.3rem;opacity:.85}
+.nav{display:none;gap:1.6rem}
+.nav a{text-decoration:none;font-weight:500;font-size:.9375rem;padding:.4rem 0;border-bottom:1px solid transparent}
+.nav a:hover{border-bottom-color:currentColor}
+.knopf{--bg:var(--klinker);--fg:var(--papier);display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:.75rem 1.25rem;
+  background:var(--bg);color:var(--fg);font:600 1rem/1.1 var(--sans);text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:background .2s,transform .15s}
+.knopf:hover{--bg:var(--klinker-tief)}
+.knopf:active{transform:translateY(1px) scale(.985);transition-duration:var(--feedback)}
+.knopf.leise{--bg:transparent;--fg:var(--tinte);box-shadow:inset 0 0 0 1.5px var(--tinte)}
+.knopf.leise:hover{--bg:var(--tinte);--fg:var(--papier)}
+.knopf.hell{--bg:var(--papier);--fg:var(--gruen)}
+.knopf.hell:hover{--bg:#fff}
+.markise .knopf{min-height:42px;padding:.6rem 1rem;display:none}
+.tel-icon{display:inline-grid;place-items:center;width:44px;height:44px;border:1.5px solid rgba(240,235,224,.55);border-radius:50%;color:var(--papier)}
+.tel-icon:hover{background:rgba(240,235,224,.12)}
+.menue-knopf{background:none;border:0;color:var(--papier);font:500 .9375rem var(--sans);min-height:44px;padding:0 .2rem;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+.menue{display:none;padding:.25rem var(--rand) 1.1rem;flex-direction:column}
+.menue a{text-decoration:none;font:400 1.5rem/1.15 var(--serif);padding:.45rem 0;border-top:1px solid rgba(240,235,224,.2)}
+.markise.offen .menue{display:flex}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .markise{animation:kompakt linear both;animation-timeline:scroll(root);animation-range:0 140px}
+    .wortmarke span:last-child{animation:unterzeile linear both;animation-timeline:scroll(root);animation-range:0 90px}
+    @keyframes kompakt{to{transform:translateY(-9px)}}
+    @keyframes unterzeile{to{opacity:0;transform:translateY(-4px)}}
+  }
+}
+@media (min-width:900px){
+  .nav{display:flex}.markise .knopf{display:inline-flex}.menue-knopf,.menue{display:none!important}
+  .wortmarke span:first-child{font-size:1.85rem}
+}
+
+/* ---------- Hero ---------- */
+.hero{padding:clamp(36px,6vw,88px) var(--rand) 0;display:grid;gap:28px;grid-template-columns:1fr}
+.hero h1{font-size:clamp(2.55rem,8.6vw,7.4rem);line-height:.98;max-width:11ch}
+.hero h1 .z{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .z>span{display:block}
+.was-wo{font:500 1.125rem/1.35 var(--sans);margin-top:1rem}
+.hero-aktionen{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem}
+.hero-aktionen .knopf{flex:1 1 auto}
+.vertrauen{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:1.1rem;font-size:.9375rem}
+.vertrauen .stern{width:15px;height:15px;color:var(--klinker)}
+.vertrauen .punkt{color:var(--eiche)}
+.status{display:inline-flex;align-items:center;gap:.5rem;margin-top:.55rem;font-weight:500;font-size:.9375rem}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--grau);display:inline-block}
+.status.auf i{background:#2F7A4C;box-shadow:0 0 0 3px rgba(47,122,76,.18)}
+.status.zu i{background:var(--klinker)}
+.hero-bild{position:relative}
+.bild{position:relative;display:flex;align-items:flex-end;padding:18px;color:var(--papier);overflow:hidden;font:500 .8125rem/1.4 var(--sans)}
+.bild .cap{max-width:34ch}
+.bild .cap b{display:block;font:600 .6875rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;margin-bottom:.4rem;opacity:.85}
+.bild.gruen{background:var(--gruen)}
+.bild.klinker{background:var(--klinker)}
+.bild.eiche{background:var(--eiche);color:var(--tinte)}
+.bild.sand{background:var(--papier-2);color:var(--tinte)}
+/* Bildfläche: Linien wie ein Kontaktabzug, damit die Fläche nicht leer wirkt */
+.bild::before{content:"";position:absolute;inset:14px;border:1px solid currentColor;opacity:.28;pointer-events:none}
+/* Markisen-Bogenkante als Bildmaske unten */
+.kante-unten{-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--bogen)) no-repeat,radial-gradient(circle at var(--bogen) 0,#000 calc(var(--bogen) - .5px),transparent var(--bogen)) bottom/calc(var(--bogen)*2) var(--bogen) repeat-x;
+            mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--bogen)) no-repeat,radial-gradient(circle at var(--bogen) 0,#000 calc(var(--bogen) - .5px),transparent var(--bogen)) bottom/calc(var(--bogen)*2) var(--bogen) repeat-x}
+.hero-bild .bild{aspect-ratio:4/3.4;padding-bottom:30px}
+.hero-zahl{position:absolute;right:4px;top:-34px;font:400 clamp(3.5rem,9vw,7.5rem)/1 var(--serif);color:var(--klinker);pointer-events:none}
+@media (min-width:900px){
+  .hero{grid-template-columns:7fr 5fr;column-gap:clamp(32px,5vw,96px);align-items:end;padding-bottom:0}
+  .hero-text{padding-bottom:72px}
+  .hero-aktionen .knopf{flex:0 0 auto}
+  .hero-bild{margin-top:-24px}
+  .hero-bild .bild{aspect-ratio:4/5.2}
+  .hero-zahl{right:auto;left:28px;top:30px;color:#F3D9AE}
+}
+/* eine orchestrierte Ladesequenz */
+@media (prefers-reduced-motion:no-preference){
+  .js .hero h1 .w{display:inline-block;transform:translateY(105%);animation:hoch var(--dauer) var(--ease) calc(var(--i)*var(--versatz)) forwards}
+  .js .hero-bild .bild{clip-path:inset(0 0 100% 0);animation:auf .68s cubic-bezier(.6,0,.2,1) .18s forwards}
+  @keyframes hoch{to{transform:none}}
+  @keyframes auf{to{clip-path:inset(0 0 0 0)}}
+}
+
+/* ---------- Info-Band ---------- */
+.info{position:relative;background:var(--gruen);color:var(--papier);margin-top:0;padding:clamp(40px,6vw,72px) var(--rand) clamp(44px,6vw,80px)}
+.info::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--bogen);
+  background:radial-gradient(circle at var(--bogen) 0,var(--gruen) calc(var(--bogen) - .5px),transparent var(--bogen)) 0 0/calc(var(--bogen)*2) var(--bogen) repeat-x}
+.info-raster{display:grid;gap:32px}
+.heute-zeit{font:400 clamp(3rem,11vw,4.6rem)/.95 var(--serif);white-space:nowrap;letter-spacing:-.02em;margin:.4rem 0 .5rem;font-variant-numeric:tabular-nums}
+.info a{color:var(--papier)}
+.info-zeile{display:grid;grid-template-columns:5.5rem 1fr;gap:.25rem 1rem;padding:.85rem 0;border-top:1px solid rgba(240,235,224,.22)}
+.info-zeile:last-of-type{border-bottom:1px solid rgba(240,235,224,.22)}
+.info-zeile dt{opacity:.75;font-size:.875rem;padding-top:.2rem}
+.info-zeile dd{margin:0;font-size:1.125rem}
+.info-zeile .gross{font:400 1.6rem/1.1 var(--serif);text-decoration:none}
+.woche{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9375rem}
+.woche td{padding:.42rem 0;border-bottom:1px dotted rgba(240,235,224,.3)}
+.woche td:last-child{text-align:right}
+.woche tr.heute td{font-weight:600;color:#F3D9AE}
+.karte{border-radius:0 0 4px 4px;overflow:hidden;margin-top:1rem;background:var(--papier-2)}
+.karte svg{width:100%;height:auto}
+.info .knopf{margin-top:1.4rem}
+@media (min-width:900px){.info-raster{grid-template-columns:1.1fr 1fr 1fr;gap:clamp(32px,5vw,80px)}}
+
+/* ---------- Abschnitte allgemein: bewusst unterschiedliche Abstände ---------- */
+.abschnitt{padding-inline:var(--rand)}
+.kopf{display:flex;align-items:baseline;gap:1rem;margin-bottom:clamp(24px,4vw,48px)}
+.kopf .nr{font:400 1rem var(--serif);color:var(--klinker)}
+.kopf h2{font-size:clamp(2.2rem,6vw,4.6rem)}
+
+/* ---------- Angebot / Karte ---------- */
+.angebot{padding-top:clamp(88px,11vw,150px);padding-bottom:clamp(56px,7vw,96px)}
+.angebot-raster{display:grid;gap:40px}
+.spalte h3{font:600 .8125rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--klinker);padding-bottom:.9rem;border-bottom:2px solid var(--tinte)}
+.posten{list-style:none;margin:0;padding:0}
+.posten li{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:.6rem;padding:1rem 0 .9rem;border-bottom:1px solid rgba(33,30,26,.16)}
+.posten .name{font:400 clamp(1.35rem,2.6vw,1.75rem)/1.1 var(--serif)}
+.posten .fuell{border-bottom:2px dotted rgba(33,30,26,.35);transform:translateY(-.3em)}
+.posten .preis{font:500 1.125rem/1 var(--sans);font-variant-numeric:tabular-nums}
+.posten .zusatz{grid-column:1/-1;font-size:.875rem;color:var(--grau);margin-top:-.15rem}
+.posten .marke{font:600 .6875rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--papier);background:var(--klinker);padding:.3em .5em .25em;border-radius:1px;margin-left:.35rem;vertical-align:.35em}
+.angebot-fuss{margin-top:1.4rem;color:var(--grau);font-size:.9375rem;max-width:58ch}
+.torte{margin-top:clamp(40px,6vw,72px);display:grid;gap:20px;align-items:center;border:1.5px solid var(--tinte);padding:clamp(20px,3vw,36px);border-radius:0 0 999px 0/0 0 120px 0}
+.torte h3{font-size:clamp(1.7rem,3.6vw,2.6rem)}
+.torte p{color:var(--grau);margin-top:.5rem}
+@media (min-width:900px){
+  .angebot-raster{grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,110px)}
+  .spalte:last-child{margin-top:96px}
+  .torte{grid-template-columns:1fr auto;padding-right:clamp(60px,8vw,140px)}
+}
+
+/* ---------- Proof ---------- */
+.proof{padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(80px,10vw,136px);display:grid;gap:36px}
+.schnitt{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.schnitt .zahl{font:400 clamp(6rem,22vw,15rem)/.8 var(--serif);color:var(--gruen);letter-spacing:-.03em}
+.schnitt .sterne{display:flex;gap:3px;color:var(--klinker);margin-bottom:.6rem}
+.schnitt .sterne svg{width:22px;height:22px}
+.schnitt p{font-size:1.0625rem;max-width:22ch;margin-bottom:.4rem}
+.fakten{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.fakten li{display:grid;grid-template-columns:7.2rem 1fr;gap:1rem;align-items:baseline;padding:1rem 0;border-top:1px solid rgba(33,30,26,.16)}
+.fakten li:last-child{border-bottom:1px solid rgba(33,30,26,.16)}
+.fakten b{font:400 1.5rem/1 var(--serif);color:var(--klinker)}
+@media (min-width:900px){.proof{grid-template-columns:1.25fr 1fr;align-items:end;column-gap:clamp(40px,7vw,120px)}}
+
+/* ---------- Menschen ---------- */
+.menschen{padding-top:clamp(64px,8vw,112px);padding-bottom:clamp(64px,8vw,104px);background:var(--papier-2)}
+.menschen-raster{display:grid;gap:28px}
+.person h3{font-size:clamp(1.6rem,3vw,2.3rem);margin-top:1rem}
+.person p{color:var(--grau);margin-top:.35rem;max-width:40ch}
+.person .bild{aspect-ratio:3/2}
+.person.ralf .bild{aspect-ratio:3/4}
+@media (min-width:900px){
+  .menschen-raster{grid-template-columns:1.6fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
+  .person.ralf{margin-top:140px}
+}
+
+/* ---------- Handwerk / Geschichte ---------- */
+.handwerk{padding-top:clamp(96px,12vw,176px);padding-bottom:clamp(72px,9vw,128px);display:grid;gap:28px}
+.gross-zahl{font:400 clamp(9rem,36vw,26rem)/.78 var(--serif);color:var(--klinker);letter-spacing:-.04em;margin-left:-.04em}
+.gross-zahl small{font-size:.38em;letter-spacing:0;color:var(--tinte);margin-left:.06em}
+.handwerk-text h2{font-size:clamp(1.9rem,4vw,3.1rem);max-width:16ch}
+.handwerk-text p{margin-top:1rem;max-width:44ch;font-size:1.125rem}
+.kapitel{list-style:none;margin:2rem 0 0;padding:0;display:grid;gap:0;max-width:36rem}
+.kapitel li{display:grid;grid-template-columns:5.5rem 1fr;gap:1rem;padding:1.1rem 0;border-top:1px solid var(--tinte)}
+.kapitel b{font:400 1.75rem/1 var(--serif)}
+@media (min-width:900px){.handwerk{grid-template-columns:1.15fr 1fr;align-items:center;column-gap:clamp(40px,6vw,100px)}}
+
+/* ---------- Galerie ---------- */
+.galerie{padding-bottom:clamp(64px,8vw,112px)}
+.galerie-raster{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.galerie-raster .bild{grid-column:span 6;min-height:220px}
+@media (min-width:700px){
+  .galerie-raster{gap:16px;grid-auto-rows:120px}
+  .g1{grid-column:1/4!important;grid-row:span 4}
+  .g2{grid-column:4/7!important;grid-row:span 2}
+  .g3{grid-column:4/6!important;grid-row:span 3}
+  .g4{grid-column:6/7!important;grid-row:span 3}
+  .g5{grid-column:1/4!important;grid-row:span 1;min-height:0!important}
+}
+
+/* ---------- FAQ ---------- */
+.faq{padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(88px,11vw,152px);display:grid;gap:24px}
+.faq details{border-top:1px solid var(--tinte)}
+.faq details:last-child{border-bottom:1px solid var(--tinte)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.15rem 0;font:400 clamp(1.25rem,2.4vw,1.6rem)/1.2 var(--serif)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(currentColor 0 0) center/14px 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 14px no-repeat;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 1.25rem;max-width:56ch;color:var(--grau)}
+@media (prefers-reduced-motion:no-preference){
+  .faq details::details-content{block-size:0;overflow:clip;transition:block-size var(--rein) var(--ease),content-visibility var(--rein) allow-discrete}
+  .faq details[open]::details-content{block-size:auto}
+}
+@media (min-width:900px){.faq{grid-template-columns:1fr 2fr;column-gap:clamp(40px,6vw,100px)}.faq .kopf{position:sticky;top:110px;align-self:start}}
+
+/* ---------- Kontakt ---------- */
+.kontakt{background:var(--klinker);color:var(--papier);padding:clamp(64px,9vw,120px) var(--rand) clamp(56px,7vw,96px);display:grid;gap:40px}
+.kontakt h2{font-size:clamp(2.4rem,6.4vw,5.2rem);max-width:12ch}
+.kontakt .knopf.hell{margin-top:1.5rem}
+.direkt{margin-top:2rem}
+.direkt a{display:block;font:400 clamp(1.8rem,4vw,2.6rem)/1.1 var(--serif);text-decoration:none;margin-top:.3rem}
+.direkt a.mail{font:500 1.125rem/1.3 var(--sans);text-decoration:underline;margin-top:.6rem}
+.formular{display:grid;gap:14px;background:var(--papier);color:var(--tinte);padding:clamp(20px,3vw,36px);border-radius:3px}
+label{display:grid;gap:.35rem;font-weight:500;font-size:.9375rem}
+input,textarea,select{font:inherit;font-size:1rem;color:var(--tinte);background:#FBF8F2;border:1.5px solid rgba(33,30,26,.45);border-radius:2px;padding:.75rem .8rem;min-height:48px;width:100%}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--klinker);outline-offset:1px;border-color:var(--tinte)}
+textarea{min-height:104px;resize:vertical}
+.klein{font-size:.8125rem;color:var(--grau)}
+.danke{background:var(--papier-2);padding:1rem;border-left:0;font-weight:500}
+@media (min-width:900px){.kontakt{grid-template-columns:1fr 1fr;column-gap:clamp(40px,7vw,120px);align-items:start}}
+
+/* ---------- Footer ---------- */
+.fuss{background:var(--tinte);color:var(--papier);padding:56px var(--rand) 40px;display:grid;gap:32px;font-size:.9375rem}
+.fuss a{color:var(--papier)}
+.fuss .wort{font:400 2.4rem/1 var(--serif)}
+.fuss h4{font:600 .6875rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;margin:0 0 .8rem;opacity:.7}
+.fuss ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.fuss .unten{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;border-top:1px solid rgba(240,235,224,.2);padding-top:1.25rem;opacity:.85;font-size:.8125rem}
+@media (min-width:900px){.fuss{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+
+/* ---------- Mobile Aktionsleiste ---------- */
+.leiste{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr 1.6fr;background:var(--papier);border-top:1.5px solid var(--tinte);padding-bottom:env(safe-area-inset-bottom)}
+.leiste a,.leiste button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:56px;font:600 .9375rem var(--sans);text-decoration:none;color:var(--tinte);background:none;border:0;cursor:pointer}
+.leiste a+a{border-left:1px solid rgba(33,30,26,.2)}
+.leiste .haupt{background:var(--klinker);color:var(--papier)}
+.leiste svg{width:18px;height:18px}
+body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.leiste{display:none}body{padding-bottom:0}}
+
+/* ---------- Overlay ---------- */
+dialog{border:0;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--papier);color:var(--tinte);border-radius:6px;box-shadow:0 30px 80px rgba(33,30,26,.35)}
+dialog::backdrop{background:rgba(33,30,26,.55)}
+.dlg-kopf{background:var(--gruen);color:var(--papier);padding:22px 24px 26px;position:relative}
+.dlg-kopf::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--bogen);background:radial-gradient(circle at var(--bogen) 0,var(--gruen) calc(var(--bogen) - .5px),transparent var(--bogen)) 0 0/calc(var(--bogen)*2) var(--bogen) repeat-x}
+.dlg-kopf h2{font-size:2rem;padding-right:48px}
+.dlg-kopf p{margin-top:.4rem;opacity:.9}
+.dlg-zu{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(240,235,224,.5);background:none;color:var(--papier);font:400 1.5rem/1 var(--sans);cursor:pointer}
+.dlg-umschalter{display:flex;gap:0;margin:30px 24px 0;border:1.5px solid var(--tinte);border-radius:2px}
+.dlg-umschalter button{flex:1;min-height:44px;background:none;border:0;font:600 .9375rem var(--sans);color:var(--tinte);cursor:pointer}
+.dlg-umschalter button[aria-pressed=true]{background:var(--tinte);color:var(--papier)}
+.dlg-form{display:grid;gap:14px;padding:20px 24px 24px}
+.tool-hinweis{border:1.5px dashed var(--eiche);padding:.75rem .9rem;font-size:.875rem;color:var(--grau);border-radius:2px}
+.oder{font-size:.9375rem}
+@media (prefers-reduced-motion:no-preference){
+  dialog{opacity:0;transform:translateY(14px);transition:opacity var(--raus) var(--ease),transform var(--raus) var(--ease),overlay var(--raus) allow-discrete,display var(--raus) allow-discrete}
+  dialog[open]{opacity:1;transform:none;transition-duration:var(--rein)}
+  @starting-style{dialog[open]{opacity:0;transform:translateY(14px)}}
+  dialog::backdrop{opacity:0;transition:opacity var(--raus),overlay var(--raus) allow-discrete,display var(--raus) allow-discrete}
+  dialog[open]::backdrop{opacity:1;transition-duration:var(--rein)}
+  @starting-style{dialog[open]::backdrop{opacity:0}}
+  ::view-transition-old(dlg-text),::view-transition-new(dlg-text){animation-duration:var(--raus)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =================================================================== 3D-Version */
+:root{--ofen:#15100C;--glutfarbe:#F3B26B}
+.lader{display:none}
+html.dreid .lader{display:flex;position:fixed;inset:0;z-index:300;background:var(--ofen);color:var(--papier);flex-direction:column;justify-content:flex-end;gap:18px;padding:var(--rand);clip-path:inset(0 0 0 0)}
+.lader p{font:400 clamp(4rem,16vw,12rem)/.85 var(--serif);letter-spacing:-.03em}
+.lader div{display:flex;align-items:center;gap:16px;font:500 .875rem var(--sans);font-variant-numeric:tabular-nums}
+.lader b{flex:1;height:2px;background:rgba(240,235,224,.18);position:relative;overflow:hidden}
+.lader i{position:absolute;inset:0;background:var(--glutfarbe);transform:scaleX(0);transform-origin:left}
+
+.buehne{position:relative;background:var(--ofen);color:var(--papier);--glut:0;--gx:68%;--gy:52%}
+.buehne-sticky{position:relative;padding:clamp(40px,6vw,88px) var(--rand) 72px}
+.glut,#brot,.fortschritt,.scroll-hinweis{display:none}
+.poster{display:block;width:100%;max-width:760px;height:auto;margin-top:32px;border-radius:4px}
+.illu-hinweis{font-size:.75rem;opacity:.7;margin-top:.5rem}
+.hero-inhalt{position:relative;z-index:3}
+.hero-inhalt h1{font-size:clamp(2.6rem,7.2vw,7rem);line-height:.95;max-width:11ch}
+.hero-inhalt .zl{padding-bottom:.04em}
+.buehne .knopf.leise{--fg:var(--papier);box-shadow:inset 0 0 0 1.5px var(--papier)}
+.buehne .knopf.leise:hover{--bg:var(--papier);--fg:var(--ofen)}
+.buehne .vertrauen .stern{color:var(--glutfarbe)}
+.buehne .status.zu i{background:#E0794A}
+.kapitelfolge{display:grid;gap:56px;margin-top:72px;position:relative;z-index:3}
+.kap .etikett{color:var(--glutfarbe);margin-bottom:1rem;display:block}
+.kap h2{font-size:clamp(2.1rem,5vw,4.4rem);max-width:13ch}
+.kap p{margin-top:1rem;max-width:36ch;font-size:1.125rem;opacity:.9}
+.kap .stunden-gross{font:400 clamp(6rem,17vw,13rem)/.8 var(--serif);color:var(--glutfarbe);font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-bottom:1.1rem!important;opacity:1!important}
+.stunden-gross small{font-size:.32em;margin-left:.08em}
+
+html.dreid .buehne{height:640vh}
+html.dreid .buehne-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0}
+html.dreid .glut{display:block;position:absolute;inset:0;background:
+  radial-gradient(46% 46% at var(--gx) var(--gy),rgba(255,120,40,calc(.12 + var(--glut)*.5)) 0,rgba(255,120,40,0) 72%),
+  radial-gradient(130% 80% at 50% 115%,#2B1A0D 0,rgba(21,16,12,0) 62%)}
+html.dreid #brot{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;z-index:1}
+html.dreid #brot:active{cursor:grabbing}
+html.dreid .poster{display:none}
+html.dreid .hero-inhalt{position:absolute;left:var(--rand);bottom:calc(clamp(56px,8vh,104px) + var(--oben,0px));max-width:min(660px,50vw)}
+html.dreid .kapitelfolge{position:absolute;inset:0;margin:0;pointer-events:none;display:block}
+html.dreid .kap{position:absolute;left:var(--rand);top:0;bottom:0;max-width:min(560px,42vw);display:flex;flex-direction:column;justify-content:center;visibility:hidden}
+html.dreid .fortschritt{display:block;position:absolute;right:calc(var(--rand)/2);top:30%;bottom:30%;width:2px;background:rgba(240,235,224,.16);z-index:3}
+html.dreid .fortschritt i{position:absolute;inset:0;background:var(--glutfarbe);transform:scaleY(0);transform-origin:top}
+html.dreid .scroll-hinweis{display:flex;align-items:center;gap:12px;position:absolute;right:var(--rand);bottom:calc(clamp(56px,8vh,104px) + var(--oben,0px));z-index:3;font:500 .8125rem var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+html.dreid .scroll-hinweis::after{content:"";width:1.5px;height:44px;background:currentColor;transform-origin:top;animation:hinweis 1.8s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes hinweis{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+html.dreid .illu-hinweis{position:absolute;right:var(--rand);top:96px;z-index:3;margin:0}
+@media (max-width:899px){
+  .buehne{--gx:50%;--gy:30%}
+  html.dreid .buehne-sticky::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(rgba(21,16,12,0),rgba(21,16,12,.82) 42%,var(--ofen));z-index:2;pointer-events:none}
+  html.dreid .hero-inhalt{right:var(--rand);max-width:none;bottom:calc(72px + var(--oben,0px))}
+  html.dreid .hero-inhalt h1{font-size:clamp(2.3rem,10.4vw,3.4rem)}
+  html.dreid .hero-inhalt .was-wo{margin-top:.6rem;font-size:1rem}
+  html.dreid .hero-inhalt .hero-aktionen{margin-top:.9rem}
+  html.dreid .hero-inhalt .vertrauen{margin-top:.8rem}
+  html.dreid .kap{top:auto;bottom:88px;right:var(--rand);max-width:none;display:block}
+  html.dreid .kap h2{font-size:clamp(2rem,9vw,2.8rem)}
+  html.dreid .kap .stunden-gross{font-size:clamp(5rem,26vw,7.5rem)}
+  html.dreid .scroll-hinweis{display:none}
+  html.dreid .fortschritt{right:10px}
+}
+
+/* Sortiment quer */
+.sortiment{background:var(--papier);padding:clamp(80px,10vw,128px) 0 clamp(56px,7vw,96px);overflow:hidden}
+.sort-kopf{padding:0 var(--rand);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;margin-bottom:clamp(28px,4vw,48px)}
+.sort-kopf h2{font-size:clamp(2.4rem,6.4vw,5.6rem)}
+.sort-kopf p{max-width:34ch;color:var(--grau)}
+.spur{display:flex;gap:14px;padding:0 var(--rand) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.spur::-webkit-scrollbar{display:none}
+.karte-p{flex:0 0 min(78vw,340px);scroll-snap-align:center;perspective:900px;list-style:none}
+.karte-innen{position:relative;aspect-ratio:3/4;padding:22px;display:flex;flex-direction:column;justify-content:space-between;border-radius:4px;overflow:hidden;transform-style:preserve-3d;background:var(--k-bg);color:var(--k-fg);will-change:transform}
+.karte-innen>*{position:relative;transform:translateZ(34px)}
+.karte-innen .initial{position:absolute;right:-.06em;bottom:-.24em;font:400 clamp(12rem,22vw,19rem)/1 var(--serif);opacity:.14;transform:translateZ(8px);pointer-events:none}
+.karte-innen .idx{font:500 .8125rem var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.karte-innen h3{font-size:clamp(2rem,3.2vw,2.7rem);line-height:1}
+.karte-innen .preis{font:400 clamp(2.4rem,4vw,3.4rem)/1 var(--serif);font-variant-numeric:tabular-nums}
+.karte-innen .mass{font-size:.9375rem;opacity:.85;margin-top:.5rem}
+.karte-innen .fehlt{transform:translateZ(34px)}
+.k1{--k-bg:var(--gruen);--k-fg:var(--papier)}
+.k2{--k-bg:var(--klinker);--k-fg:var(--papier)}
+.k3{--k-bg:var(--eiche);--k-fg:var(--tinte)}
+.k4{--k-bg:var(--ofen);--k-fg:var(--papier)}
+.k5{--k-bg:var(--papier-2);--k-fg:var(--tinte)}
+.k6{--k-bg:var(--tinte);--k-fg:var(--papier)}
+.k7{--k-bg:var(--papier);--k-fg:var(--tinte)}
+.k7 .karte-innen{box-shadow:inset 0 0 0 1.5px var(--tinte)}
+.karte-innen .marke{font:600 .6875rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:var(--papier);color:var(--klinker);padding:.35em .55em;border-radius:1px;align-self:flex-start;margin-top:.6rem}
+@media (min-width:900px){
+  .karte-p{flex-basis:clamp(320px,27vw,420px)}
+  html.dreid .sortiment{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0}
+  html.dreid .spur{overflow:visible;width:max-content;gap:22px}
+}
+
+/* Laufband */
+.laufband{position:relative;background:var(--klinker);color:var(--papier);overflow:hidden;padding:20px 0}
+.laufband-spur{display:flex;width:max-content;font:400 clamp(2.2rem,5.4vw,4.6rem)/1.05 var(--serif);white-space:nowrap}
+.laufband-spur span{padding-right:.5em}
+.laufband-spur span::after{content:"";display:inline-block;width:.32em;height:.32em;border-radius:50%;background:var(--glutfarbe);margin-left:.5em;vertical-align:.18em}
+.laufband button{position:absolute;right:10px;bottom:8px;z-index:2;background:var(--tinte);color:var(--papier);border:0;border-radius:2px;font:600 .75rem var(--sans);padding:.5em .8em;min-height:32px;cursor:pointer}
+html:not(.dreid) .laufband button,html.ruhig .laufband button{display:none}
+
+/* Cursor */
+.cursor{position:fixed;left:0;top:0;z-index:250;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--klinker);pointer-events:none;display:grid;place-items:center;
+  transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s}
+.cursor[hidden]{display:none}
+.cursor[data-modus=link]{width:46px;height:46px;margin:-23px 0 0 -23px;background:rgba(142,59,35,.22)}
+.cursor[data-modus=drehen],.cursor[data-modus=karte]{width:88px;height:88px;margin:-44px 0 0 -44px;background:var(--papier)}
+.cursor[data-modus=drehen]::after{content:"Drehen";font:600 .75rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ofen)}
+.cursor[data-modus=karte]::after{content:"Kippen";font:600 .75rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ofen)}
+@media (pointer:coarse){.cursor{display:none}}
+</style>
+</head>
+<body>
+<div class="lader" aria-hidden="true"><p>Kornfeld</p><div><span><span data-lade>0</span></span><b><i></i></b><span>Der Ofen heizt vor</span></div></div>
+<div class="cursor" hidden aria-hidden="true"></div>
+</head>
+<body>
+<a class="sr" href="#inhalt" onfocus="this.classList.remove('sr')" onblur="this.classList.add('sr')">Zum Inhalt springen</a>
+
+<div class="demo-streifen" role="note">
+  <span><b>Beispieltext.</b> Fiktiver Betrieb: Name, Daten und Texte sind ausgedacht.</span>
+  <span>Demo-Entwurf von Seitenwerk</span>
+</div>
+
+<header class="markise auf-gruen" id="markise">
+  <div class="markise-innen">
+    <a class="wortmarke" href="#top" aria-label="Backstube Kornfeld, zum Seitenanfang">
+      <span>Kornfeld</span><span>Backstube · seit 1962</span>
+    </a>
+    <nav class="nav" aria-label="Hauptmenü">
+      <a href="#sortiment">Sortiment</a>
+      <a href="#backstube">Backstube</a>
+      <a href="#torten">Torten</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <button class="knopf" type="button" data-bestellen="brot">Brot vorbestellen</button>
+    <a class="tel-icon" href="tel:+493411234567" aria-label="Anrufen: 0341 1234567">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4.3-2.1 1.4a11 11 0 0 0 5.1 5.1l1.4-2.1 4.3 1.6V17a2.5 2.5 0 0 1-2.5 2.5A15.5 15.5 0 0 1 2.5 6 2.5 2.5 0 0 1 5 3.5z"/></svg>
+    </a>
+    <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue" id="menue-knopf">Menü</button>
+  </div>
+  <nav class="menue" id="menue" aria-label="Menü mobil">
+    <a href="#sortiment">Sortiment</a>
+    <a href="#backstube">Backstube</a>
+    <a href="#torten">Torten</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+</header>
+
+<main id="inhalt">
+  <!-- 2 · Bühne: Hero + 3D-Geschichte -->
+  <section class="buehne" data-section="hero" id="top" aria-labelledby="h1">
+    <div class="buehne-sticky">
+      <div class="glut" aria-hidden="true"></div>
+      <canvas id="brot" role="img" aria-label="3D-Illustration eines Brotes. Mit Maus oder Finger drehen."></canvas>
+      <div class="hero-inhalt">
+        <h1 id="h1">Der Teig hat zwei Tage Zeit. Du nicht.</h1>
+        <div class="rest">
+          <p class="was-wo">Bäckerei & Café in Plagwitz, seit 1962</p>
+          <div class="hero-aktionen">
+            <button class="knopf" type="button" data-bestellen="brot">Brot vorbestellen</button>
+            <a class="knopf leise" href="tel:+493411234567">Anrufen</a>
+          </div>
+          <p class="vertrauen">
+            <svg class="stern" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg>
+            <span><b>4,7</b> <span class="sr">von 5 Sternen</span></span><span class="punkt" aria-hidden="true">·</span><span>186 Google-Bewertungen</span><span class="punkt" aria-hidden="true">·</span><span>seit 1962</span>
+          </p>
+          <p class="status" data-status aria-live="polite"><i aria-hidden="true"></i><span>Öffnungszeiten werden geladen</span></p>
+        </div>
+      </div>
+      <img class="poster" src="assets/img/brot-poster.webp" width="1200" height="800" alt="3D-Illustration: gebackenes Brot mit drei Einschnitten und Mehl auf der Kruste" fetchpriority="high">
+      <p class="illu-hinweis">3D-Illustration, kein Produktfoto</p>
+
+      <div class="kapitelfolge" id="backstube">
+        <article class="kap">
+          <span class="etikett">1 / 4 · Mehl</span>
+          <h2>Das Mehl kommt aus Wurzen.</h2>
+          <p>Aus der Mühle in Wurzen, östlich von Leipzig. Daraus wird unser Teig.</p>
+        </article>
+        <article class="kap">
+          <span class="etikett">2 / 4 · Zeit</span>
+          <p class="stunden-gross"><span data-stunden>48</span><small>h</small></p>
+          <h2>So lange wird unser Sauerteig geführt.</h2>
+          <p>Erst dann darf er in den Ofen.</p>
+        </article>
+        <article class="kap">
+          <span class="etikett">3 / 4 · Ofen</span>
+          <h2>Dann wird gebacken.</h2>
+          <p>Die Einschnitte gehen auf, die Kruste wird dunkel.</p>
+        </article>
+        <article class="kap">
+          <span class="etikett">4 / 4 · Familie</span>
+          <h2>Seit 1962. Heute in dritter Generation.</h2>
+          <p>Jana &amp; Tom Kornfeld führen den Betrieb. In der Backstube steht Meister Ralf.</p>
+        </article>
+      </div>
+      <div class="fortschritt" aria-hidden="true"><i></i></div>
+      <p class="scroll-hinweis" aria-hidden="true">Scrollen: das Brot backt</p>
+    </div>
+  </section>
+
+  <!-- 3 · Info-Block -->
+  <section data-section="info" class="info auf-gruen" aria-labelledby="info-h">
+    <div class="info-raster">
+      <div>
+        <h2 id="info-h" class="etikett" style="font-family:var(--sans)">Heute geöffnet</h2>
+        <p class="heute-zeit" data-heute>–</p>
+        <p data-status-text></p>
+        <button class="knopf hell" type="button" data-bestellen="brot">Brot vorbestellen</button>
+      </div>
+      <dl style="margin:0">
+        <div class="info-zeile"><dt>Adresse</dt><dd>Karl-Heine-Straße 41<br>04229 Leipzig<br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Karl-Heine-Stra%C3%9Fe+41%2C+04229+Leipzig" target="_blank" rel="noopener">Route in Google Maps öffnen</a></dd></div>
+        <div class="info-zeile"><dt>Telefon</dt><dd><a class="gross" href="tel:+493411234567">0341 1234567</a></dd></div>
+        <div class="info-zeile"><dt>Zahlung</dt><dd>Karte geht</dd></div>
+        <div class="info-zeile"><dt>Draußen</dt><dd>4 Plätze</dd></div>
+      </dl>
+      <div>
+        <table class="woche" aria-label="Öffnungszeiten der Woche"><tbody data-woche></tbody></table>
+        <a class="karte" href="https://www.google.com/maps/dir/?api=1&amp;destination=Karl-Heine-Stra%C3%9Fe+41%2C+04229+Leipzig" target="_blank" rel="noopener" aria-label="Schematische Karte. Route in Google Maps öffnen" style="display:block">
+          <svg viewBox="0 0 600 340" width="600" height="340" role="img" aria-hidden="true">
+            <rect width="600" height="340" fill="#E6DECF"/>
+            <g fill="none" stroke="#F0EBE0" stroke-width="10" stroke-linecap="round"><path d="M120 -10 L150 350"/><path d="M300 -10 L280 350"/><path d="M455 -10 L470 350"/><path d="M-10 290 L610 268"/></g>
+            <path d="M-10 70 C 120 50, 220 100, 330 76 S 520 40, 610 64" fill="none" stroke="#B88A55" stroke-width="14" stroke-linecap="round" opacity=".55"/>
+            <path id="khs" d="M-10 184 C 160 170, 420 196, 610 176" fill="none" stroke="#F0EBE0" stroke-width="24" stroke-linecap="round"/>
+            <text font-family="Familjen Grotesk, sans-serif" font-size="15" letter-spacing="1.6" fill="#5E574D"><textPath href="#khs" startOffset="4%" dy="5">KARL-HEINE-STRASSE</textPath></text>
+            <text x="24" y="44" font-family="Familjen Grotesk, sans-serif" font-size="13" letter-spacing="1.4" fill="#5E574D">KANAL</text>
+            <text x="572" y="326" text-anchor="end" font-family="Young Serif, serif" font-size="30" fill="#2E4A3B" opacity=".55">Plagwitz</text>
+            <g transform="translate(565 34)" fill="#5E574D" font-family="Familjen Grotesk, sans-serif" font-size="12"><path d="M0 -14 L6 4 L0 0 L-6 4 Z"/><text y="20" text-anchor="middle">N</text></g>
+            <g transform="translate(390 186)">
+              <path d="M-24 -62 H24 V-42 a6 6 0 0 1 -12 0 a6 6 0 0 1 -12 0 a6 6 0 0 1 -12 0 a6 6 0 0 1 -12 0 Z" fill="#2E4A3B"/>
+              <rect x="-24" y="-42" width="48" height="30" fill="#8E3B23"/>
+              <path d="M0 -12 L0 0" stroke="#211E1A" stroke-width="2"/><circle r="4" fill="#211E1A"/>
+              <text y="-72" text-anchor="middle" font-family="Young Serif, serif" font-size="19" fill="#211E1A">Nr. 41</text>
+            </g>
+          </svg>
+        </a>
+        <p class="klein" style="color:rgba(240,235,224,.75);margin-top:.5rem">Karte schematisch, nicht maßstabsgetreu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Sortiment quer -->
+  <section class="sortiment" id="sortiment" data-section="angebot" aria-labelledby="sortiment-h">
+    <div class="sort-kopf">
+      <h2 id="sortiment-h" data-teilen>Brot, Schnecke, Kaffee.</h2>
+      <p>Ein Auszug. Am Tresen in Plagwitz. <span class="fehlt">[[FEHLT: weiteres Sortiment mit Preisen]]</span></p>
+    </div>
+    <ul class="spur" aria-label="Sortiment">
+      <li class="karte-p k1"><div class="karte-innen"><span class="initial" aria-hidden="true">K</span><span class="idx">01 · Aus dem Ofen</span><div><h3>Kornfeld&shy;kruste</h3><p class="mass">1 kg</p></div><p class="preis">5,40 €</p></div></li>
+      <li class="karte-p k2"><div class="karte-innen"><span class="initial" aria-hidden="true">D</span><span class="idx">02 · Aus dem Ofen</span><div><h3>Dinkel&shy;vollkorn</h3><p class="mass">750 g</p></div><p class="preis">4,90 €</p></div></li>
+      <li class="karte-p k3"><div class="karte-innen"><span class="initial" aria-hidden="true">Z</span><span class="idx">03 · Aus dem Ofen</span><div><h3>Hafer-Zimt&shy;schnecke</h3><p class="mass">Stück</p><span class="marke">Bestseller</span></div><p class="preis">3,20 €</p></div></li>
+      <li class="karte-p k4"><div class="karte-innen"><span class="initial" aria-hidden="true">F</span><span class="idx">04 · Am Tresen</span><div><h3>Filter&shy;kaffee</h3></div><p class="preis">2,80 €</p></div></li>
+      <li class="karte-p k5"><div class="karte-innen"><span class="initial" aria-hidden="true">C</span><span class="idx">05 · Am Tresen</span><div><h3>Cappuccino</h3></div><p class="preis">3,60 €</p></div></li>
+      <li class="karte-p k6"><div class="karte-innen"><span class="initial" aria-hidden="true">B</span><span class="idx">06 · Am Tresen</span><div><h3>Frühstücks&shy;brett</h3><p class="mass"><span class="fehlt">[[FEHLT: Was liegt drauf?]]</span></p></div><p class="preis">9,50 €</p></div></li>
+      <li class="karte-p k7" id="torten"><div class="karte-innen"><span class="initial" aria-hidden="true">T</span><span class="idx">07 · Auf Bestellung</span><div><h3>Torte zum Geburtstag?</h3><p class="mass">Bitte 48 Stunden vorher bestellen. <span class="fehlt">[[FEHLT: Sorten und Preise]]</span></p></div><button class="knopf" type="button" data-bestellen="torte">Torte anfragen</button></div></li>
+    </ul>
+  </section>
+
+  <div class="laufband" aria-label="Sortiment im Laufband">
+    <div class="laufband-spur">
+      <p><span>Kornfeldkruste</span><span>Dinkelvollkorn</span><span>Hafer-Zimtschnecke</span><span>Filterkaffee</span><span>Cappuccino</span><span>Frühstücksbrett</span></p>
+      <p aria-hidden="true"><span>Kornfeldkruste</span><span>Dinkelvollkorn</span><span>Hafer-Zimtschnecke</span><span>Filterkaffee</span><span>Cappuccino</span><span>Frühstücksbrett</span></p>
+    </div>
+    <button type="button" data-laufband-pause aria-pressed="false">Anhalten</button>
+  </div>
+
+  <!-- 5 · Proof -->
+  <section data-section="proof" class="abschnitt proof" aria-labelledby="proof-h">
+    <div>
+      <h2 id="proof-h" class="sr">Bewertungen</h2>
+      <div class="schnitt">
+        <span class="zahl" aria-hidden="true" data-zaehler="4,7">4,7</span>
+        <div>
+          <div class="sterne" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg><svg viewBox="0 0 20 20"><defs><linearGradient id="teil"><stop offset=".7" stop-color="currentColor"/><stop offset=".7" stop-color="currentColor" stop-opacity=".25"/></linearGradient></defs><path fill="url(#teil)" d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg>
+          </div>
+          <p><span class="sr">4,7 von 5 Sternen, </span>aus 186 Bewertungen auf Google.</p>
+        </div>
+      </div>
+      <p style="margin-top:1.4rem"><span class="fehlt">[[FEHLT: 3 Google-Reviews wörtlich, mit Vorname und Datum]]</span></p>
+    </div>
+    <ul class="fakten">
+      <li><b>1962</b><span>Seit 1962 eine Familienbäckerei, heute in dritter Generation.</span></li>
+      <li><b>Wurzen</b><span>Das Mehl kommt aus der Mühle in Wurzen.</span></li>
+      <li><b>Meister</b><span>Meister Ralf in der Backstube.</span></li>
+    </ul>
+  </section>
+
+  <!-- 6 · Menschen -->
+  <section data-section="menschen" class="abschnitt menschen" aria-labelledby="menschen-h">
+    <div class="kopf"><span class="nr">Nº 2</span><h2 id="menschen-h" data-teilen>Wer hier backt.</h2></div>
+    <div class="menschen-raster">
+      <article class="person">
+        <div class="bild klinker kante-unten enthuellen" role="img" aria-label="Platzhalter für Foto 02: Jana und Tom vor der Fassade">
+          <p class="cap"><b>Foto 02</b>Jana & Tom vor der Klinkerfassade, unter der grünen Markise. Augenhöhe, Vormittag, kein Blitz.</p>
+        </div>
+        <h3>Jana & Tom Kornfeld</h3>
+        <p>Inhaber. Sie führen die Backstube in dritter Generation.</p>
+      </article>
+      <article class="person ralf">
+        <div class="bild gruen enthuellen" role="img" aria-label="Platzhalter für Foto 03: Meister Ralf in der Backstube">
+          <p class="cap"><b>Foto 03</b>Ralf am Ofen, Mehl an den Unterarmen, nur Ofenlicht. Hochformat.</p>
+        </div>
+        <h3>Meister Ralf</h3>
+        <p>Er steht in der Backstube.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 8 · Galerie -->
+  <section data-section="galerie" class="abschnitt galerie" aria-labelledby="galerie-h">
+    <div class="kopf"><span class="nr">Nº 3</span><h2 id="galerie-h" data-teilen>Aus Laden und Backstube.</h2></div>
+    <div class="galerie-raster">
+      <div class="bild eiche g1 enthuellen" role="img" aria-label="Platzhalter Foto 04"><p class="cap"><b>Foto 04</b>Kornfeldkruste, angeschnitten, auf dem Eichentresen. Krume scharf, Streiflicht von links.</p></div>
+      <div class="bild gruen g2 enthuellen" data-tempo="12" role="img" aria-label="Platzhalter Foto 05"><p class="cap"><b>Foto 05</b>Fassade mit grüner Markise, frühmorgens, Licht im Laden an.</p></div>
+      <div class="bild sand g3 enthuellen" role="img" aria-label="Platzhalter Foto 06"><p class="cap"><b>Foto 06</b>Hafer-Zimtschnecken von oben, auf Backpapier, noch warm.</p></div>
+      <div class="bild klinker g4 enthuellen" data-tempo="22" role="img" aria-label="Platzhalter Foto 07"><p class="cap"><b>Foto 07</b>Hände im Teig, Hochformat.</p></div>
+      <div class="bild sand g5" role="img" aria-label="Platzhalter Foto 08" style="min-height:120px"><p class="cap"><b>Foto 08</b>Die 4 Plätze draußen, Samstagvormittag.</p></div>
+    </div>
+  </section>
+
+  <!-- 9 · FAQ -->
+  <section data-section="faq" class="abschnitt faq" aria-labelledby="faq-h">
+    <div class="kopf"><span class="nr">Nº 4</span><h2 id="faq-h" data-teilen>Kurz gefragt.</h2></div>
+    <div>
+      <details name="faq"><summary>Wie bestelle ich Brot vor?</summary><p>Ruf an unter <a href="tel:+493411234567">0341 1234567</a> oder tipp auf „Brot vorbestellen“. Abholen kannst du im Laden. <span class="fehlt">[[FEHLT: Bestellschluss für den nächsten Tag]]</span></p></details>
+      <details name="faq"><summary>Wie früh muss ich eine Torte bestellen?</summary><p>48 Stunden vorher. Am einfachsten über „Torte anfragen“ oder per Telefon.</p></details>
+      <details name="faq"><summary>Kann ich mit Karte zahlen?</summary><p>Ja.</p></details>
+      <details name="faq"><summary>Kann ich bei euch sitzen?</summary><p>Draußen gibt es 4 Plätze. <span class="fehlt">[[FEHLT: Plätze drinnen?]]</span></p></details>
+      <details name="faq"><summary>Wo kann ich parken?</summary><p><span class="fehlt">[[FEHLT: Parkmöglichkeiten in der Nähe]]</span></p></details>
+      <details name="faq"><summary>Komme ich mit Rollstuhl oder Kinderwagen rein?</summary><p><span class="fehlt">[[FEHLT: Stufe am Eingang? Breite der Tür?]]</span></p></details>
+      <details name="faq"><summary>Wo finde ich die Allergene?</summary><p><span class="fehlt">[[FEHLT: Allergenliste oder Hinweis, wo sie im Laden ausliegt]]</span></p></details>
+    </div>
+  </section>
+
+  <!-- 10 · Abschluss + Kontakt -->
+  <section data-section="kontakt" class="kontakt auf-gruen" id="kontakt" aria-labelledby="kontakt-h">
+    <div>
+      <h2 id="kontakt-h" data-teilen>Brot für morgen? Sag Bescheid.</h2>
+      <button class="knopf hell" type="button" data-bestellen="brot">Brot vorbestellen</button>
+      <div class="direkt">
+        <p>Lieber direkt? Ruf an:</p>
+        <a href="tel:+493411234567">0341 1234567</a>
+        <a class="mail" href="mailto:hallo@backstube-kornfeld.de">hallo@backstube-kornfeld.de</a>
+      </div>
+    </div>
+    <form class="formular" data-demo-form novalidate>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Telefon oder E-Mail<input name="kontakt" autocomplete="email" required></label>
+      <label>Worum geht's?<textarea name="anliegen" required></textarea></label>
+      <button class="knopf" type="submit">Nachricht senden</button>
+      <p class="klein">Wir nutzen deine Angaben nur, um dir zu antworten. <a href="datenschutz.html">Datenschutz</a></p>
+    </form>
+  </section>
+</main>
+
+<!-- 11 · Footer -->
+<footer class="fuss">
+  <div>
+    <p class="wort">Kornfeld</p>
+    <p style="margin-top:.6rem">Backstube Kornfeld<br>Karl-Heine-Straße 41<br>04229 Leipzig</p>
+  </div>
+  <div>
+    <h4>Öffnungszeiten</h4>
+    <ul data-zeiten-kurz></ul>
+  </div>
+  <div>
+    <h4>Kontakt</h4>
+    <ul>
+      <li><a href="tel:+493411234567">0341 1234567</a></li>
+      <li><a href="mailto:hallo@backstube-kornfeld.de">hallo@backstube-kornfeld.de</a></li>
+      <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Karl-Heine-Stra%C3%9Fe+41%2C+04229+Leipzig" target="_blank" rel="noopener">Route planen</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Rechtliches</h4>
+    <ul>
+      <li><a href="impressum.html">Impressum</a></li>
+      <li><a href="datenschutz.html">Datenschutz</a></li>
+    </ul>
+  </div>
+  <p class="unten"><span>Demo-Entwurf von Seitenwerk</span><span>Fiktiver Beispielbetrieb · alle Inhalte Beispieltext</span></p>
+</footer>
+
+<!-- Mobile Aktionsleiste -->
+<nav class="leiste" aria-label="Schnellaktionen">
+  <a href="tel:+493411234567"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4.3-2.1 1.4a11 11 0 0 0 5.1 5.1l1.4-2.1 4.3 1.6V17a2.5 2.5 0 0 1-2.5 2.5A15.5 15.5 0 0 1 2.5 6 2.5 2.5 0 0 1 5 3.5z"/></svg>Anrufen</a>
+  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Karl-Heine-Stra%C3%9Fe+41%2C+04229+Leipzig" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Route</a>
+  <button class="haupt" type="button" data-bestellen="brot">Brot vorbestellen</button>
+</nav>
+
+<!-- Overlay: Vorbestellung -->
+<dialog id="bestellen" aria-labelledby="dlg-h">
+  <div class="dlg-kopf auf-gruen" style="view-transition-name:dlg-text">
+    <h2 id="dlg-h">Vorbestellen</h2>
+    <p data-dlg-text>Sag uns, was du brauchst und wann du abholst.</p>
+    <button class="dlg-zu" type="button" data-zu aria-label="Schließen">×</button>
+  </div>
+  <div class="dlg-umschalter" role="group" aria-label="Was möchtest du bestellen?">
+    <button type="button" data-modus="brot" aria-pressed="true">Brot & Gebäck</button>
+    <button type="button" data-modus="torte" aria-pressed="false">Torte</button>
+  </div>
+  <form class="dlg-form" data-demo-form novalidate>
+    <p class="tool-hinweis">Hier wird euer Bestelltool eingebunden. In der Demo wird nichts verschickt.</p>
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>Telefon<input name="tel" type="tel" autocomplete="tel" required></label>
+    <label><span data-was-label>Was möchtest du?</span><textarea name="was" required placeholder="z. B. 1 Kornfeldkruste, 4 Zimtschnecken"></textarea></label>
+    <label>Abholen am<input name="datum" type="date" required data-datum></label>
+    <p class="klein" data-frist></p>
+    <button class="knopf" type="submit">Anfrage senden</button>
+    <p class="oder">Lieber anrufen? <a href="tel:+493411234567">0341 1234567</a></p>
+  </form>
+</dialog>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  /* Eine Quelle für alle Öffnungszeiten (0 = Sonntag). */
+  var ZEITEN = {
+    1:[["06:30","18:00"]], 2:[["06:30","18:00"]], 3:[["06:30","18:00"]], 4:[["06:30","18:00"]], 5:[["06:30","18:00"]],
+    6:[["07:00","13:00"]], 0:[["08:00","12:00"]]
+  };
+  var BETRIEB = {
+    name:"Backstube Kornfeld", tel:"+49 341 1234567", mail:"hallo@backstube-kornfeld.de",
+    strasse:"Karl-Heine-Straße 41", plz:"04229", ort:"Leipzig", seit:"1962", schnitt:4.7, anzahl:186
+  };
+  var TAG_KURZ=["So","Mo","Di","Mi","Do","Fr","Sa"], TAG_LANG=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  var SCHEMA_TAG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var REIHE=[1,2,3,4,5,6,0];
+  function uhr(t){return t.replace(/^0/,"")}
+  function min(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+  function spanne(tag){var z=ZEITEN[tag];return z&&z.length?z.map(function(s){return uhr(s[0])+"–"+uhr(s[1])}).join(", "):"geschlossen"}
+
+  function jetztBerlin(){
+    var teile=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Berlin",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    var w={},i;for(i=0;i<teile.length;i++)w[teile[i].type]=teile[i].value;
+    return {tag:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(w.weekday),min:+w.hour*60+ +w.minute};
+  }
+  function status(){
+    var j=jetztBerlin(), heute=ZEITEN[j.tag]||[], i;
+    for(i=0;i<heute.length;i++){if(j.min>=min(heute[i][0])&&j.min<min(heute[i][1]))return {auf:true,text:"Jetzt geöffnet · bis "+uhr(heute[i][1])}}
+    for(i=0;i<heute.length;i++){if(j.min<min(heute[i][0]))return {auf:false,text:"Geschlossen · öffnet heute um "+uhr(heute[i][0])}}
+    for(var d=1;d<=7;d++){var t=(j.tag+d)%7,z=ZEITEN[t];if(z&&z.length){return {auf:false,text:"Geschlossen · öffnet "+(d===1?"morgen":TAG_LANG[t])+" um "+uhr(z[0][0])}}}
+    return {auf:false,text:"Geschlossen"};
+  }
+  function kurzListe(){
+    var gruppen=[],i;
+    for(i=0;i<REIHE.length;i++){var t=REIHE[i],s=spanne(t),g=gruppen[gruppen.length-1];
+      if(g&&g.s===s)g.bis=t;else gruppen.push({von:t,bis:t,s:s});}
+    return gruppen.map(function(g){return (g.von===g.bis?TAG_KURZ[g.von]:TAG_KURZ[g.von]+"–"+TAG_KURZ[g.bis])+" "+g.s});
+  }
+  function zeichnen(){
+    var j=jetztBerlin(), st=status();
+    document.querySelectorAll("[data-status]").forEach(function(el){el.classList.toggle("auf",st.auf);el.classList.toggle("zu",!st.auf);el.querySelector("span").textContent=st.text});
+    document.querySelectorAll("[data-status-text]").forEach(function(el){el.textContent=TAG_LANG[j.tag]+". "+st.text+"."});
+    document.querySelectorAll("[data-heute]").forEach(function(el){el.textContent=spanne(j.tag)});
+    document.querySelectorAll("[data-woche]").forEach(function(el){
+      el.innerHTML=REIHE.map(function(t){return '<tr'+(t===j.tag?' class="heute"':'')+'><td>'+TAG_LANG[t]+(t===j.tag?' <span class="sr">(heute)</span>':'')+'</td><td>'+spanne(t)+'</td></tr>'}).join("");
+    });
+    document.querySelectorAll("[data-zeiten-kurz]").forEach(function(el){el.innerHTML=kurzListe().map(function(z){return "<li>"+z+"</li>"}).join("")});
+  }
+  zeichnen(); setInterval(zeichnen,60000);
+
+  /* JSON-LD aus denselben Daten */
+  var ld={"@context":"https://schema.org","@type":"Bakery",name:BETRIEB.name,telephone:BETRIEB.tel,email:BETRIEB.mail,
+    address:{"@type":"PostalAddress",streetAddress:BETRIEB.strasse,postalCode:BETRIEB.plz,addressLocality:BETRIEB.ort,addressCountry:"DE"},
+    foundingDate:BETRIEB.seit,paymentAccepted:"Kartenzahlung",
+    aggregateRating:{"@type":"AggregateRating",ratingValue:BETRIEB.schnitt,reviewCount:BETRIEB.anzahl},
+    openingHoursSpecification:REIHE.filter(function(t){return ZEITEN[t]&&ZEITEN[t].length}).map(function(t){return ZEITEN[t].map(function(s){return {"@type":"OpeningHoursSpecification",dayOfWeek:SCHEMA_TAG[t],opens:s[0],closes:s[1]}})}).reduce(function(a,b){return a.concat(b)},[])};
+  var s=document.createElement("script");s.type="application/ld+json";s.textContent=JSON.stringify(ld);document.head.appendChild(s);
+
+  /* Header: Menü mobil */
+  var mk=document.getElementById("markise"), mb=document.getElementById("menue-knopf");
+  mb.addEventListener("click",function(){var o=mk.classList.toggle("offen");mb.setAttribute("aria-expanded",o)});
+  document.querySelectorAll("#menue a").forEach(function(a){a.addEventListener("click",function(){mk.classList.remove("offen");mb.setAttribute("aria-expanded","false")})});
+
+  /* Overlay */
+  var dlg=document.getElementById("bestellen"), dlgForm=dlg.querySelector("form"), dlgVorlage=dlgForm.innerHTML, datum, frist;
+  function dlgBinden(){datum=dlg.querySelector("[data-datum]");frist=dlg.querySelector("[data-frist]")}
+  dlgBinden();
+  function isoPlus(tage){var d=new Date();d.setDate(d.getDate()+tage);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function modus(m){
+    dlg.querySelectorAll("[data-modus]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.modus===m)});
+    var torte=m==="torte";
+    dlg.querySelector("#dlg-h").textContent=torte?"Torte anfragen":"Brot vorbestellen";
+    dlg.querySelector("[data-dlg-text]").textContent=torte?"Bitte 48 Stunden vorher. Wir melden uns zur Bestätigung.":"Sag uns, was du brauchst und wann du abholst.";
+    dlg.querySelector("[data-was-label]").textContent=torte?"Welche Torte, für wie viele Personen?":"Was möchtest du?";
+    dlg.querySelector("textarea").placeholder=torte?"z. B. Geburtstag, 12 Stücke":"z. B. 1 Kornfeldkruste, 4 Zimtschnecken";
+    datum.min=isoPlus(torte?2:0); if(datum.value&&datum.value<datum.min)datum.value="";
+    frist.textContent=torte?"Frühester Abholtag: "+datum.min.split("-").reverse().join(".")+" (48 Stunden Vorlauf).":"";
+  }
+  var ruhig=matchMedia("(prefers-reduced-motion: reduce)");
+  dlg.querySelectorAll("[data-modus]").forEach(function(b){b.addEventListener("click",function(){
+    if(document.startViewTransition&&!ruhig.matches){document.startViewTransition(function(){modus(b.dataset.modus)})}else{modus(b.dataset.modus)}
+  })});
+  document.querySelectorAll("[data-bestellen]").forEach(function(b){b.addEventListener("click",function(){
+    if(!dlgForm.querySelector("input")){dlgForm.innerHTML=dlgVorlage;dlgBinden()}
+    modus(b.dataset.bestellen); if(dlg.showModal){dlg.showModal()}else{dlg.setAttribute("open","")}
+    document.dispatchEvent(new Event("dialog:auf"));
+    dlg.querySelector("input").focus();
+  })});
+  dlg.querySelector("[data-zu]").addEventListener("click",function(){dlg.close()});
+  dlg.addEventListener("close",function(){document.dispatchEvent(new Event("dialog:zu"))});
+  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
+
+  /* Demo-Formulare: nichts verlässt die Seite */
+  document.querySelectorAll("[data-demo-form]").forEach(function(f){f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var leer=[].slice.call(f.querySelectorAll("[required]")).filter(function(i){return !i.value.trim()});
+    if(leer.length){leer[0].focus();leer[0].setAttribute("aria-invalid","true");return}
+    var p=document.createElement("p");p.className="danke";p.setAttribute("role","status");
+    p.textContent="Danke! Auf der fertigen Seite geht deine Anfrage jetzt an die Backstube. (Demo: Es wurde nichts gesendet.)";
+    f.replaceChildren(p);
+  })});
+})();
+</script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
