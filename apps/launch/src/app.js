@@ -28,20 +28,6 @@
     }),
   );
 
-  /* ---------- Anruf-Leiste am Handy: weg, solange der Anruf-Knopf oben oder der Abschluss sichtbar ist ---------- */
-  const callbar = $('[data-callbar]');
-  const callTargets = [$('[data-hero-call]'), $('#anfrage')].filter(Boolean);
-  if (callbar && callTargets.length && 'IntersectionObserver' in window) {
-    const visible = new Set();
-    const sync = () => callbar.classList.toggle('is-hidden', visible.size > 0);
-    const cio = new IntersectionObserver((entries) => {
-      for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-      sync();
-    });
-    callTargets.forEach((t) => cio.observe(t));
-    callbar.classList.add('is-hidden');
-  }
-
   /* ---------- Bühne: Eintrag fliegt Stück für Stück ins Handy ---------- */
   const BUSINESSES = [
     {
