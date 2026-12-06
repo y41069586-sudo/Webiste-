@@ -137,17 +137,17 @@ const footer = `<footer>
         <p>Website-Entwürfe für lokale Betriebe. Erst ansehen, dann entscheiden.</p>
       </div>
       <div>
-        <h4>SEITE</h4>
+        <h4>Seite</h4>
         <ul>
           <li><a href="/#ablauf">So funktioniert’s</a></li>
           <li><a href="/#beispiele">Beispiele</a></li>
-          <li><a href="/#preise">Preise</a></li>
+          <li><a href="/#preise">Leistungen</a></li>
           <li><a href="/#fragen">Fragen</a></li>
           <li><a href="tel:+4915219682134">+49 1521 968 2134</a></li>
         </ul>
       </div>
       <div>
-        <h4>RECHTLICHES</h4>
+        <h4>Rechtliches</h4>
         <ul>
           <li><a href="/impressum/">Impressum</a></li>
           <li><a href="/datenschutz/">Datenschutz</a></li>
@@ -192,7 +192,7 @@ function subpage(title: string, description: string, body: string) {
         <a class="brand" href="/"><img src="/img/mark.png" alt="" width="32" height="32" />SeitenWerk</a>
         <nav class="nav-links" aria-label="Hauptnavigation">
           <a href="/#ablauf">So funktioniert’s</a>
-          <a href="/#preise">Preise</a>
+          <a href="/#preise">Leistungen</a>
           <a href="/#fragen">Fragen</a>
           <a class="btn btn-ghost" href="tel:+4915219682134" aria-label="Telefonisch kontaktieren"><span class="lbl-long">Telefonisch kontaktieren</span><span class="lbl-short" aria-hidden="true">Anrufen</span></a>
         </nav>
