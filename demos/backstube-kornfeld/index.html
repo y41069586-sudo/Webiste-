@@ -30,6 +30,11 @@
   --sans:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
   --rand:clamp(20px,5vw,72px);
   --bogen:12px;         /* Radius eines Markisen-Bogens */
+  /* Bewegungs-Tokens: eine Kurve, kurze Feedback-Zeiten, Hero-Sequenz < 900 ms */
+  --ease:cubic-bezier(.25,.46,.45,.94);
+  --dauer:.6s; --versatz:30ms;
+  --feedback:.12s; --rein:.28s; --raus:.2s;
+  interpolate-size:allow-keywords;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
@@ -65,7 +70,7 @@ p{margin:0}
 .knopf{--bg:var(--klinker);--fg:var(--papier);display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:.75rem 1.25rem;
   background:var(--bg);color:var(--fg);font:600 1rem/1.1 var(--sans);text-decoration:none;border:0;border-radius:2px;cursor:pointer;transition:background .2s,transform .15s}
 .knopf:hover{--bg:var(--klinker-tief)}
-.knopf:active{transform:translateY(1px)}
+.knopf:active{transform:translateY(1px) scale(.985);transition-duration:var(--feedback)}
 .knopf.leise{--bg:transparent;--fg:var(--tinte);box-shadow:inset 0 0 0 1.5px var(--tinte)}
 .knopf.leise:hover{--bg:var(--tinte);--fg:var(--papier)}
 .knopf.hell{--bg:var(--papier);--fg:var(--gruen)}
@@ -77,6 +82,14 @@ p{margin:0}
 .menue{display:none;padding:.25rem var(--rand) 1.1rem;flex-direction:column}
 .menue a{text-decoration:none;font:400 1.5rem/1.15 var(--serif);padding:.45rem 0;border-top:1px solid rgba(240,235,224,.2)}
 .markise.offen .menue{display:flex}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .markise{animation:kompakt linear both;animation-timeline:scroll(root);animation-range:0 140px}
+    .wortmarke span:last-child{animation:unterzeile linear both;animation-timeline:scroll(root);animation-range:0 90px}
+    @keyframes kompakt{to{transform:translateY(-9px)}}
+    @keyframes unterzeile{to{opacity:0;transform:translateY(-4px)}}
+  }
+}
 @media (min-width:900px){
   .nav{display:flex}.markise .knopf{display:inline-flex}.menue-knopf,.menue{display:none!important}
   .wortmarke span:first-child{font-size:1.85rem}
@@ -122,10 +135,8 @@ p{margin:0}
 }
 /* eine orchestrierte Ladesequenz */
 @media (prefers-reduced-motion:no-preference){
-  .js .hero h1 .z>span{transform:translateY(105%);animation:hoch .62s cubic-bezier(.2,.7,.2,1) forwards}
-  .js .hero h1 .z:nth-child(2)>span{animation-delay:.09s}
-  .js .hero h1 .z:nth-child(3)>span{animation-delay:.18s}
-  .js .hero-bild .bild{clip-path:inset(0 0 100% 0);animation:auf .7s cubic-bezier(.6,0,.2,1) .2s forwards}
+  .js .hero h1 .w{display:inline-block;transform:translateY(105%);animation:hoch var(--dauer) var(--ease) calc(var(--i)*var(--versatz)) forwards}
+  .js .hero-bild .bild{clip-path:inset(0 0 100% 0);animation:auf .68s cubic-bezier(.6,0,.2,1) .18s forwards}
   @keyframes hoch{to{transform:none}}
   @keyframes auf{to{clip-path:inset(0 0 0 0)}}
 }
@@ -236,6 +247,10 @@ p{margin:0}
 .faq summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(currentColor 0 0) center/14px 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 14px no-repeat;transition:transform .25s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{padding:0 0 1.25rem;max-width:56ch;color:var(--grau)}
+@media (prefers-reduced-motion:no-preference){
+  .faq details::details-content{block-size:0;overflow:clip;transition:block-size var(--rein) var(--ease),content-visibility var(--rein) allow-discrete}
+  .faq details[open]::details-content{block-size:auto}
+}
 @media (min-width:900px){.faq{grid-template-columns:1fr 2fr;column-gap:clamp(40px,6vw,100px)}.faq .kopf{position:sticky;top:110px;align-self:start}}
 
 /* ---------- Kontakt ---------- */
@@ -286,7 +301,15 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
 .dlg-form{display:grid;gap:14px;padding:20px 24px 24px}
 .tool-hinweis{border:1.5px dashed var(--eiche);padding:.75rem .9rem;font-size:.875rem;color:var(--grau);border-radius:2px}
 .oder{font-size:.9375rem}
-@media (prefers-reduced-motion:no-preference){dialog[open]{animation:dlg .28s cubic-bezier(.2,.7,.2,1)}@keyframes dlg{from{opacity:0;transform:translateY(14px)}}}
+@media (prefers-reduced-motion:no-preference){
+  dialog{opacity:0;transform:translateY(14px);transition:opacity var(--raus) var(--ease),transform var(--raus) var(--ease),overlay var(--raus) allow-discrete,display var(--raus) allow-discrete}
+  dialog[open]{opacity:1;transform:none;transition-duration:var(--rein)}
+  @starting-style{dialog[open]{opacity:0;transform:translateY(14px)}}
+  dialog::backdrop{opacity:0;transition:opacity var(--raus),overlay var(--raus) allow-discrete,display var(--raus) allow-discrete}
+  dialog[open]::backdrop{opacity:1;transition-duration:var(--rein)}
+  @starting-style{dialog[open]::backdrop{opacity:0}}
+  ::view-transition-old(dlg-text),::view-transition-new(dlg-text){animation-duration:var(--raus)}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -325,9 +348,9 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
 
 <main id="inhalt">
   <!-- 2 · Hero -->
-  <section class="hero" id="top" aria-labelledby="h1">
+  <section data-section="hero" class="hero" id="top" aria-labelledby="h1">
     <div class="hero-text">
-      <h1 id="h1"><span class="z"><span>Der Teig hat</span></span><span class="z"><span>zwei Tage Zeit.</span></span><span class="z"><span>Du nicht.</span></span></h1>
+      <h1 id="h1" aria-label="Der Teig hat zwei Tage Zeit. Du nicht."><span class="z"><span><span class="w" style="--i:0">Der</span> <span class="w" style="--i:1">Teig</span> <span class="w" style="--i:2">hat</span></span></span><span class="z"><span><span class="w" style="--i:3">zwei</span> <span class="w" style="--i:4">Tage</span> <span class="w" style="--i:5">Zeit.</span></span></span><span class="z"><span><span class="w" style="--i:6">Du</span> <span class="w" style="--i:7">nicht.</span></span></span></h1>
       <p class="was-wo">Bäckerei & Café in Plagwitz, seit 1962</p>
       <div class="hero-aktionen">
         <button class="knopf" type="button" data-bestellen="brot">Brot vorbestellen</button>
@@ -348,7 +371,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 3 · Info-Block -->
-  <section class="info auf-gruen" aria-labelledby="info-h">
+  <section data-section="info" class="info auf-gruen" aria-labelledby="info-h">
     <div class="info-raster">
       <div>
         <h2 id="info-h" class="etikett" style="font-family:var(--sans)">Heute geöffnet</h2>
@@ -388,7 +411,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 4 · Angebot -->
-  <section class="abschnitt angebot" id="sortiment" aria-labelledby="sortiment-h">
+  <section data-section="angebot" class="abschnitt angebot" id="sortiment" aria-labelledby="sortiment-h">
     <div class="kopf"><span class="nr">Nº 1</span><h2 id="sortiment-h">Brot, Schnecke, Kaffee.</h2></div>
     <div class="angebot-raster">
       <div class="spalte">
@@ -420,7 +443,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 5 · Proof -->
-  <section class="abschnitt proof" aria-labelledby="proof-h">
+  <section data-section="proof" class="abschnitt proof" aria-labelledby="proof-h">
     <div>
       <h2 id="proof-h" class="sr">Bewertungen</h2>
       <div class="schnitt">
@@ -442,7 +465,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 6 · Menschen -->
-  <section class="abschnitt menschen" aria-labelledby="menschen-h">
+  <section data-section="menschen" class="abschnitt menschen" aria-labelledby="menschen-h">
     <div class="kopf"><span class="nr">Nº 2</span><h2 id="menschen-h">Wer hier backt.</h2></div>
     <div class="menschen-raster">
       <article class="person">
@@ -463,7 +486,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 7 · Handwerk -->
-  <section class="abschnitt handwerk" id="backstube" aria-labelledby="handwerk-h">
+  <section data-section="handwerk" class="abschnitt handwerk" id="backstube" aria-labelledby="handwerk-h">
     <p class="gross-zahl" aria-hidden="true">48<small>h</small></p>
     <div class="handwerk-text">
       <h2 id="handwerk-h">So lange bekommt unser Sauerteig.</h2>
@@ -477,7 +500,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 8 · Galerie -->
-  <section class="abschnitt galerie" aria-labelledby="galerie-h">
+  <section data-section="galerie" class="abschnitt galerie" aria-labelledby="galerie-h">
     <div class="kopf"><span class="nr">Nº 3</span><h2 id="galerie-h">Aus Laden und Backstube.</h2></div>
     <div class="galerie-raster">
       <div class="bild eiche g1" role="img" aria-label="Platzhalter Foto 04"><p class="cap"><b>Foto 04</b>Kornfeldkruste, angeschnitten, auf dem Eichentresen. Krume scharf, Streiflicht von links.</p></div>
@@ -489,21 +512,21 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
   </section>
 
   <!-- 9 · FAQ -->
-  <section class="abschnitt faq" aria-labelledby="faq-h">
+  <section data-section="faq" class="abschnitt faq" aria-labelledby="faq-h">
     <div class="kopf"><span class="nr">Nº 4</span><h2 id="faq-h">Kurz gefragt.</h2></div>
     <div>
-      <details><summary>Wie bestelle ich Brot vor?</summary><p>Ruf an unter <a href="tel:+493411234567">0341 1234567</a> oder tipp auf „Brot vorbestellen“. Abholen kannst du im Laden. <span class="fehlt">[[FEHLT: Bestellschluss für den nächsten Tag]]</span></p></details>
-      <details><summary>Wie früh muss ich eine Torte bestellen?</summary><p>48 Stunden vorher. Am einfachsten über „Torte anfragen“ oder per Telefon.</p></details>
-      <details><summary>Kann ich mit Karte zahlen?</summary><p>Ja.</p></details>
-      <details><summary>Kann ich bei euch sitzen?</summary><p>Draußen gibt es 4 Plätze. <span class="fehlt">[[FEHLT: Plätze drinnen?]]</span></p></details>
-      <details><summary>Wo kann ich parken?</summary><p><span class="fehlt">[[FEHLT: Parkmöglichkeiten in der Nähe]]</span></p></details>
-      <details><summary>Komme ich mit Rollstuhl oder Kinderwagen rein?</summary><p><span class="fehlt">[[FEHLT: Stufe am Eingang? Breite der Tür?]]</span></p></details>
-      <details><summary>Wo finde ich die Allergene?</summary><p><span class="fehlt">[[FEHLT: Allergenliste oder Hinweis, wo sie im Laden ausliegt]]</span></p></details>
+      <details name="faq"><summary>Wie bestelle ich Brot vor?</summary><p>Ruf an unter <a href="tel:+493411234567">0341 1234567</a> oder tipp auf „Brot vorbestellen“. Abholen kannst du im Laden. <span class="fehlt">[[FEHLT: Bestellschluss für den nächsten Tag]]</span></p></details>
+      <details name="faq"><summary>Wie früh muss ich eine Torte bestellen?</summary><p>48 Stunden vorher. Am einfachsten über „Torte anfragen“ oder per Telefon.</p></details>
+      <details name="faq"><summary>Kann ich mit Karte zahlen?</summary><p>Ja.</p></details>
+      <details name="faq"><summary>Kann ich bei euch sitzen?</summary><p>Draußen gibt es 4 Plätze. <span class="fehlt">[[FEHLT: Plätze drinnen?]]</span></p></details>
+      <details name="faq"><summary>Wo kann ich parken?</summary><p><span class="fehlt">[[FEHLT: Parkmöglichkeiten in der Nähe]]</span></p></details>
+      <details name="faq"><summary>Komme ich mit Rollstuhl oder Kinderwagen rein?</summary><p><span class="fehlt">[[FEHLT: Stufe am Eingang? Breite der Tür?]]</span></p></details>
+      <details name="faq"><summary>Wo finde ich die Allergene?</summary><p><span class="fehlt">[[FEHLT: Allergenliste oder Hinweis, wo sie im Laden ausliegt]]</span></p></details>
     </div>
   </section>
 
   <!-- 10 · Abschluss + Kontakt -->
-  <section class="kontakt auf-gruen" id="kontakt" aria-labelledby="kontakt-h">
+  <section data-section="kontakt" class="kontakt auf-gruen" id="kontakt" aria-labelledby="kontakt-h">
     <div>
       <h2 id="kontakt-h">Brot für morgen? Sag Bescheid.</h2>
       <button class="knopf hell" type="button" data-bestellen="brot">Brot vorbestellen</button>
@@ -560,7 +583,7 @@ dialog::backdrop{background:rgba(33,30,26,.55)}
 
 <!-- Overlay: Vorbestellung -->
 <dialog id="bestellen" aria-labelledby="dlg-h">
-  <div class="dlg-kopf auf-gruen">
+  <div class="dlg-kopf auf-gruen" style="view-transition-name:dlg-text">
     <h2 id="dlg-h">Vorbestellen</h2>
     <p data-dlg-text>Sag uns, was du brauchst und wann du abholst.</p>
     <button class="dlg-zu" type="button" data-zu aria-label="Schließen">×</button>
@@ -658,7 +681,10 @@ document.documentElement.classList.add('js');
     datum.min=isoPlus(torte?2:0); if(datum.value&&datum.value<datum.min)datum.value="";
     frist.textContent=torte?"Frühester Abholtag: "+datum.min.split("-").reverse().join(".")+" (48 Stunden Vorlauf).":"";
   }
-  dlg.querySelectorAll("[data-modus]").forEach(function(b){b.addEventListener("click",function(){modus(b.dataset.modus)})});
+  var ruhig=matchMedia("(prefers-reduced-motion: reduce)");
+  dlg.querySelectorAll("[data-modus]").forEach(function(b){b.addEventListener("click",function(){
+    if(document.startViewTransition&&!ruhig.matches){document.startViewTransition(function(){modus(b.dataset.modus)})}else{modus(b.dataset.modus)}
+  })});
   document.querySelectorAll("[data-bestellen]").forEach(function(b){b.addEventListener("click",function(){
     if(!dlgForm.querySelector("input")){dlgForm.innerHTML=dlgVorlage;dlgBinden()}
     modus(b.dataset.bestellen); if(dlg.showModal){dlg.showModal()}else{dlg.setAttribute("open","")}
