@@ -1,5 +1,4 @@
 import { MotionProvider } from '@/components/MotionProvider';
-import { PhoneLayer } from '@/components/PhoneLayer';
 import { Reveal } from '@/components/Reveal';
 import { Nav } from '@/components/sections/Nav';
 import { Hero } from '@/components/sections/Hero';
@@ -19,7 +18,6 @@ export default function Page() {
       <a className="skip" href="#inhalt">
         Zum Inhalt springen
       </a>
-      <PhoneLayer />
       <Nav />
       <main id="inhalt">
         <Hero />

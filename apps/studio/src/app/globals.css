@@ -533,7 +533,7 @@ html.menu-open .nav {
   font-size: 0.92rem;
 }
 
-/* CSS-Ersatz für das 3D-Handy (ohne WebGL / bevor es geladen ist) */
+/* Screenshot-Handy als Ersatz: nur ohne JS oder ohne WebGL sichtbar */
 .phone-fallback {
   position: absolute;
   inset: 0;
@@ -545,23 +545,24 @@ html.menu-open .nav {
   border: 6px solid #0f1424;
   box-shadow: var(--shadow-lg);
   background: #0f1424;
-  transition: opacity 0.6s var(--ease);
 }
-html.webgl .phone-fallback {
-  opacity: 0;
+html.js .phone-slot:not(.no-gl) .phone-fallback {
+  display: none;
 }
 
-/* Feste WebGL-Ebene: über den Inhalten, unter der Navigation, nie klickbar */
-.phone-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
+/* WebGL-Bild im Layout: scrollt nativ mit (kein Nachziehen), ragt für Drehung und Schatten
+   über den Platzhalter hinaus (oben/unten je 10 % – muss zu PAD_Y in PhoneCanvas passen) */
+.phone-stage {
+  position: absolute;
+  inset: -10% -45%;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
 }
-.phone-canvas {
-  position: absolute !important;
-  inset: 0;
+.phone-slot.is-3d .phone-stage {
+  opacity: 1;
 }
+.phone-canvas,
 .phone-canvas canvas {
   pointer-events: none !important;
 }
@@ -777,6 +778,7 @@ html.webgl .phone-fallback {
 }
 .steps-slot {
   height: min(62vh, 560px);
+  height: min(62svh, 560px);
   width: auto;
 }
 
@@ -1103,6 +1105,7 @@ html.webgl .phone-fallback {
 }
 .cta-slot {
   height: min(52vh, 440px);
+  height: min(52svh, 440px);
 }
 
 .footer {

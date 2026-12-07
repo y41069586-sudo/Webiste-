@@ -1,5 +1,6 @@
 import { PHONE_HREF } from '@/lib/content';
 import { Split } from '../ui/Split';
+import { PhoneSlot } from '../PhoneSlot';
 
 export function Hero() {
   return (
@@ -40,9 +41,7 @@ export function Hero() {
             />
             <figcaption className="credit">Symbolbild</figcaption>
           </figure>
-          <div className="phone-slot hero-slot" data-phone-slot="hero" aria-hidden="true">
-            <img className="phone-fallback" src="/img/maler-phone.webp" alt="" width={390} height={844} />
-          </div>
+          <PhoneSlot kind="hero" className="hero-slot" fallback="/img/reinigung-phone.webp" />
           <p className="float-chip" data-reveal aria-hidden="true">
             <span className="dot" /> Entwurf fertig
           </p>

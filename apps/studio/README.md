@@ -7,10 +7,12 @@ Eigenständige Marketing-Seite als 3D-Variante der Launch-Seite. Statischer Expo
 
 - Hell und strukturiert: Weiß als Fläche, Blau (`#1f4fd8`) nur als Akzent, ein Thema pro Abschnitt.
 - Echte Fotos (Unsplash-Lizenz) als **Symbolbilder**, gekennzeichnet; keine Kunden, keine Referenzen.
-- Ein einziges prozedurales 3D-Handy (Three.js/R3F) auf einer festen, transparenten Ebene. Es richtet
-  sich nach Platzhaltern im Layout (`[data-phone-slot="hero|steps|cta"]`), steht also nie über Text,
-  scrollt mit dem Hero weg und kommt mit dem Ablauf wieder herein (eine Drehung). Im angehefteten
-  Ablauf dreht es sich bei jedem Schritt und wechselt den Bildschirm nur, solange die Rückseite zeigt.
+- Ein prozedurales 3D-Handy (Three.js/R3F) an drei festen Plätzen im Layout (Hero, Ablauf, Kontakt).
+  Jeder Platz hat eine eigene kleine Zeichenfläche, die nativ mitscrollt – kein Nachziehen beim
+  Scrollen, auch nicht auf dem Smartphone. Angelegt wird sie erst kurz bevor sie ins Bild kommt,
+  gerendert nur, solange sie sichtbar ist. Im angehefteten Ablauf dreht sich das Handy je Schritt und
+  wechselt den Bildschirm nur, solange die Rückseite zeigt.
+- Handy-Bildschirme sind gezeichnete, blaue Muster-Websites fiktiver Betriebe mit echtem Foto.
 - Texte inhaltlich wie `apps/launch`: keine Preise außer „Ansehen 0 €“, keine erfundenen Zahlen (§ 5 UWG).
 
 ## Abschnitte
@@ -22,7 +24,7 @@ Beispiele (3 fiktive Musterbetriebe) → Leistungen (Entwurf/Basis/Care+) → Fr
 
 - Kein Post-Processing, keine Qualitäts- oder DPR-Umschaltung zur Laufzeit (`dpr={[1,2]}` fest).
 - Schatten als weicher Verlauf statt Echtzeit-Schatten; Umgebungslicht einmalig berechnet (`frames={1}`).
-- Ist kein Platzhalter sichtbar, wird ein leerer Frame gezeichnet und das Rendern angehalten.
+- Zeichenflächen scrollen mit dem Layout; außerhalb des Bildes wird nicht gerendert.
 - Einblendungen nur über `transform`/`opacity`/`clip-path`; Ausgangszustand im CSS (`html.js`), kein Aufblitzen.
 
 ## Barrierefreiheit

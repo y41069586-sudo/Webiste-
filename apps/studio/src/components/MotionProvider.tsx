@@ -41,7 +41,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       motion.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
-    const ro = new ResizeObserver(() => ScrollTrigger.refresh());
+    // Nachladende Bilder ändern die Seitenhöhe: gebündelt neu messen statt bei jedem Bild (kein Springen beim Scrollen)
+    let refreshTimer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+    });
     ro.observe(document.body);
 
     return () => {
@@ -50,6 +55,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('click', anchor);
       window.removeEventListener('pointermove', onMove);
       ro.disconnect();
+      window.clearTimeout(refreshTimer);
     };
   }, []);
 

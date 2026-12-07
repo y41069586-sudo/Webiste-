@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { steps } from '@/lib/content';
 import { motion, clamp01 } from '@/lib/store';
 import { Split } from '../ui/Split';
+import { PhoneSlot } from '../PhoneSlot';
 
 /**
  * Ablauf: angeheftet, immer nur ein Schritt im Fokus. Das 3D-Handy rechts dreht sich bei jedem
@@ -72,9 +73,7 @@ export function Steps() {
           </div>
           <div className="steps-visual">
             <div className="steps-halo" aria-hidden="true" />
-            <div className="phone-slot steps-slot" data-phone-slot="steps" aria-hidden="true">
-              <img className="phone-fallback" src="/img/maler-phone.webp" alt="" width={390} height={844} />
-            </div>
+            <PhoneSlot kind="steps" className="steps-slot" fallback="/img/reinigung-phone.webp" />
           </div>
         </div>
       </div>

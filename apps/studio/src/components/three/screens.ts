@@ -1,9 +1,9 @@
 /**
  * Bildschirminhalte des 3D-Handys als Canvas-Texturen (scharf, ohne Nachladen von Schriften im WebGL):
  * - search: Suchergebnis „Maler in der Nähe“ – Ihr Betrieb ohne Website (Schritt 1)
- * - draft:  echter Entwurfs-Screenshot (Schritt 2, Hero)
- * - live:   derselbe Entwurf mit Adresszeile und „online“ (Schritt 3)
- * - cta:    weiterer Entwurf (Abschluss)
+ * - draft:  blaue Muster-Website „Malerei Muster“ mit echtem Foto (Schritt 2, Hero)
+ * - live:   dieselbe Seite mit Adresszeile und „online“ (Schritt 3)
+ * - cta:    zweite blaue Muster-Website „Tischlerei Muster“ (Abschluss)
  */
 import * as THREE from 'three';
 
@@ -167,60 +167,264 @@ function drawSearch() {
   return c;
 }
 
-function drawShot(img: HTMLImageElement, live: boolean) {
+/** Bild wie object-fit: cover in ein abgerundetes Rechteck zeichnen. */
+function cover(
+  g: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  focusY = 0.5,
+) {
+  const s = Math.max(w / img.width, h / img.height);
+  const sw = w / s;
+  const sh = h / s;
+  g.save();
+  rr(g, x, y, w, h, r);
+  g.clip();
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) * focusY, sw, sh, x, y, w, h);
+  g.restore();
+}
+
+function wrapText(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
+  const words = text.split(' ');
+  let line = '';
+  let yy = y;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (g.measureText(test).width > maxW && line) {
+      g.fillText(line, x, yy);
+      line = w;
+      yy += lh;
+    } else line = test;
+  }
+  if (line) g.fillText(line, x, yy);
+  return yy;
+}
+
+type Site = {
+  name: string;
+  trade: string;
+  domain: string;
+  title: string;
+  text: string;
+  services: [string, string][];
+  photo: HTMLImageElement;
+  focusY: number;
+  accent: string;
+  tint: string;
+};
+
+/** Fiktive Muster-Website in Blau, für das Handy gezeichnet (Inhalte sind Beispiele, kein Kunde). */
+function drawSite(site: Site, live: boolean) {
   const { c, g } = canvas();
-  g.fillStyle = '#fff';
+  const { accent, tint } = site;
+  g.fillStyle = '#ffffff';
   g.fillRect(0, 0, W, H);
-  const top = live ? 220 : 0;
-  // Screenshot 390×844 → volle Breite
-  g.drawImage(img, 0, top, W, (img.height / img.width) * W);
+  g.textBaseline = 'middle';
+  g.textAlign = 'left';
+  statusBar(g);
+
+  let y = 120;
   if (live) {
-    g.fillStyle = '#f4f6fb';
-    g.fillRect(0, 0, W, top);
-    statusBar(g);
-    g.fillStyle = '#fff';
-    rr(g, 36, 122, W - 72, 76, 38);
+    // Adresszeile mit Schloss
+    g.fillStyle = '#f1f4fa';
+    rr(g, 36, y, W - 72, 76, 38);
     g.fill();
-    // Schloss
     g.fillStyle = '#167a46';
-    rr(g, 68, 156, 28, 22, 5);
+    rr(g, 68, y + 34, 28, 22, 5);
     g.fill();
     g.strokeStyle = '#167a46';
     g.lineWidth = 4;
     g.beginPath();
-    g.arc(82, 156, 9, Math.PI, 0);
+    g.arc(82, y + 34, 9, Math.PI, 0);
     g.stroke();
     g.fillStyle = '#0b1633';
     g.font = `600 30px ${FONT}`;
-    g.fillText('malerei-muster.de', 120, 162);
-    // „Online“-Hinweis unten – Breite aus dem gemessenen Text, damit nichts abgeschnitten wird
+    g.fillText(site.domain, 120, y + 40);
+    y += 96;
+  }
+
+  // Kopfzeile
+  g.fillStyle = accent;
+  rr(g, 40, y + 14, 56, 56, 16);
+  g.fill();
+  g.fillStyle = '#fff';
+  g.font = `700 30px ${FONT}`;
+  g.fillText(site.name[0]!, 58, y + 43);
+  g.fillStyle = '#0b1633';
+  g.font = `700 34px ${FONT}`;
+  g.fillText(site.name, 112, y + 43);
+  g.font = `600 26px ${FONT}`;
+  const cta = 'Anfrage';
+  const cw = g.measureText(cta).width + 48;
+  g.fillStyle = accent;
+  rr(g, W - 40 - cw, y + 16, cw, 54, 27);
+  g.fill();
+  g.fillStyle = '#fff';
+  g.fillText(cta, W - 40 - cw + 24, y + 44);
+  y += 104;
+
+  // Titelbild (echtes Foto)
+  const ph = live ? 430 : 500;
+  cover(g, site.photo, 32, y, W - 64, ph, 34, site.focusY);
+  // Branchen-Chip auf dem Bild
+  g.font = `700 22px ${FONT}`;
+  const chip = site.trade.toUpperCase();
+  const chw = g.measureText(chip).width + 40;
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  rr(g, 56, y + 24, chw, 46, 23);
+  g.fill();
+  g.fillStyle = accent;
+  g.fillText(chip, 76, y + 48);
+  y += ph + 54;
+
+  // Überschrift und Text
+  g.fillStyle = '#0b1633';
+  g.font = `700 58px ${FONT}`;
+  y = wrapText(g, site.title, 40, y + 10, W - 80, 66);
+  g.fillStyle = '#5b6680';
+  g.font = `500 28px ${FONT}`;
+  y = wrapText(g, site.text, 40, y + 66, W - 100, 40);
+  y += 54;
+
+  // Knöpfe
+  g.font = `600 28px ${FONT}`;
+  const b1 = 'Jetzt anfragen';
+  const b1w = g.measureText(b1).width + 64;
+  g.fillStyle = accent;
+  rr(g, 40, y, b1w, 76, 38);
+  g.fill();
+  g.fillStyle = '#fff';
+  g.fillText(b1, 72, y + 39);
+  const b2 = 'Leistungen';
+  const b2w = g.measureText(b2).width + 64;
+  g.strokeStyle = '#d5dcea';
+  g.lineWidth = 3;
+  rr(g, 56 + b1w, y + 1.5, b2w, 73, 36.5);
+  g.stroke();
+  g.fillStyle = '#0b1633';
+  g.fillText(b2, 88 + b1w, y + 39);
+  y += 120;
+
+  // Leistungen auf hellblauem Grund
+  g.fillStyle = tint;
+  g.fillRect(0, y, W, H - y);
+  g.fillStyle = accent;
+  g.font = `700 22px ${FONT}`;
+  g.fillText('LEISTUNGEN', 40, y + 52);
+  let ry = y + 92;
+  for (const [t, d] of live ? site.services.slice(0, 2) : site.services) {
+    if (ry > H - 140) break;
+    g.fillStyle = '#fff';
+    rr(g, 32, ry, W - 64, 118, 26);
+    g.fill();
+    g.fillStyle = tint;
+    g.beginPath();
+    g.arc(96, ry + 59, 32, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = accent;
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(82, ry + 60);
+    g.lineTo(93, ry + 71);
+    g.lineTo(112, ry + 48);
+    g.stroke();
+    g.fillStyle = '#0b1633';
+    g.font = `700 30px ${FONT}`;
+    g.fillText(t, 150, ry + 44);
+    g.fillStyle = '#5b6680';
+    g.font = `500 24px ${FONT}`;
+    g.fillText(d, 150, ry + 82);
+    ry += 134;
+  }
+
+  if (live) {
+    // „Online“-Hinweis – Breite aus dem gemessenen Text
     g.font = `600 32px ${FONT}`;
     const label = 'Ihre Seite ist online';
-    const tw = g.measureText(label).width;
-    const pw = tw + 112;
+    const pw = g.measureText(label).width + 112;
     const px = (W - pw) / 2;
-    g.fillStyle = 'rgba(11,22,51,0.9)';
-    rr(g, px, H - 190, pw, 84, 42);
+    g.fillStyle = 'rgba(11,22,51,0.92)';
+    rr(g, px, H - 150, pw, 84, 42);
     g.fill();
     g.fillStyle = '#3ccf8e';
     g.beginPath();
-    g.arc(px + 46, H - 148, 12, 0, Math.PI * 2);
+    g.arc(px + 46, H - 108, 12, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#fff';
-    g.textAlign = 'left';
-    g.fillText(label, px + 76, H - 146);
+    g.fillText(label, px + 76, H - 106);
+  } else {
+    // Anrufleiste unten
+    g.fillStyle = accent;
+    rr(g, 32, H - 150, W - 64, 92, 46);
+    g.fill();
+    g.fillStyle = '#fff';
+    g.font = `600 32px ${FONT}`;
+    const call = 'Anrufen';
+    g.fillText(call, (W - g.measureText(call).width) / 2, H - 103);
   }
   island(g);
   return c;
 }
 
-export async function buildScreens(): Promise<Record<ScreenKey, THREE.Texture>> {
-  await document.fonts?.ready;
-  const [maler, fliesen] = await Promise.all([load('/img/maler-phone.webp'), load('/img/fliesen-phone.webp')]);
-  return {
-    search: toTexture(drawSearch()),
-    draft: toTexture(drawShot(maler, false)),
-    live: toTexture(drawShot(maler, true)),
-    cta: toTexture(drawShot(fliesen, false)),
-  };
+export type ScreenSet = Partial<Record<ScreenKey, THREE.Texture>>;
+
+/** Lädt nur die Bildschirme, die ein Handy wirklich braucht. */
+export async function buildScreens(keys: ScreenKey[]): Promise<ScreenSet> {
+  // Schriftschnitte gezielt laden – Canvas wartet sonst nicht auf noch ungenutzte Schnitte
+  await Promise.all(
+    ['500 28px', '600 30px', '700 58px'].map((f) => document.fonts?.load(`${f} "Hanken Grotesk"`).catch(() => undefined)),
+  );
+  const needMaler = keys.some((k) => k === 'draft' || k === 'live');
+  const needCta = keys.includes('cta');
+  const [roller, workshop] = await Promise.all([
+    needMaler ? load('/photos/maler-rolle.webp') : null,
+    needCta ? load('/photos/handwerk.webp') : null,
+  ]);
+  const maler = (img: HTMLImageElement): Site => ({
+    name: 'Malerei Muster',
+    trade: 'Malerbetrieb · Musterstadt',
+    domain: 'malerei-muster.de',
+    title: 'Frische Farbe für Ihre Räume.',
+    text: 'Innen, außen und alles dazwischen – sauber gearbeitet und pünktlich fertig.',
+    services: [
+      ['Innenanstrich', 'Wände und Decken'],
+      ['Fassade', 'Anstrich und Ausbesserung'],
+      ['Tapezieren', 'Vlies, Raufaser, Muster'],
+    ],
+    photo: img,
+    focusY: 0.35,
+    accent: '#1f4fd8',
+    tint: '#eaf0ff',
+  });
+  const out: ScreenSet = {};
+  if (keys.includes('search')) out.search = toTexture(drawSearch());
+  if (roller && keys.includes('draft')) out.draft = toTexture(drawSite(maler(roller), false));
+  if (roller && keys.includes('live')) out.live = toTexture(drawSite(maler(roller), true));
+  if (workshop && needCta)
+    out.cta = toTexture(
+      drawSite(
+        {
+          name: 'Tischlerei Muster',
+          trade: 'Tischlerei · Musterstadt',
+          domain: 'tischlerei-muster.de',
+          title: 'Möbel, die zu Ihnen passen.',
+          text: 'Nach Maß gebaut, aus gutem Holz, mit Beratung vor Ort.',
+          services: [
+            ['Möbel nach Maß', 'Schränke, Regale, Tische'],
+            ['Innenausbau', 'Türen, Treppen, Böden'],
+            ['Reparaturen', 'Schnell und sauber'],
+          ],
+          photo: workshop,
+          focusY: 0.5,
+          accent: '#1a3fb8',
+          tint: '#e9effc',
+        },
+        false,
+      ),
+    );
+  return out;
 }

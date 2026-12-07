@@ -1,5 +1,6 @@
 import { PHONE_HREF, PHONE_DISPLAY, LEGAL_BASE } from '@/lib/content';
 import { Split } from '../ui/Split';
+import { PhoneSlot } from '../PhoneSlot';
 import { Logo } from '../ui/Logo';
 
 export function Contact() {
@@ -25,9 +26,7 @@ export function Contact() {
               </p>
             </div>
             <div className="cta-visual">
-              <div className="phone-slot cta-slot" data-phone-slot="cta" aria-hidden="true">
-                <img className="phone-fallback" src="/img/fliesen-phone.webp" alt="" width={390} height={844} />
-              </div>
+              <PhoneSlot kind="cta" className="cta-slot" fallback="/img/fliesen-phone.webp" />
             </div>
           </div>
         </div>
