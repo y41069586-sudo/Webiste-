@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/fraunces/wght.css';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource/hanken-grotesk/400.css';
 import '@fontsource/hanken-grotesk/500.css';
 import '@fontsource/hanken-grotesk/600.css';
-import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/hanken-grotesk/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -17,13 +15,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#040a1d',
+  themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
 };
 
-// Vor dem ersten Paint: JS-/Bewegungs-Klassen setzen, damit nichts aufblitzt
-const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduced')}catch(e){}})();`;
+// Vor dem ersten Paint: JS-/Bewegungs-Klassen setzen. Sicherheitsnetz: läuft das Skript für die
+// Einblendungen nicht an, wird nach 3 s trotzdem alles sichtbar.
+const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduced')}catch(e){}setTimeout(function(){if(!d.classList.contains('revealed-js'))d.classList.add('revealed')},3000)})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

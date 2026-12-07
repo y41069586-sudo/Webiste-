@@ -1,78 +1,45 @@
-import { promises, plans, faq, PHONE_HREF } from '@/lib/content';
+import { plans, PHONE_HREF } from '@/lib/content';
 import { Split } from '../ui/Split';
-import { TiltCard } from '../ui/TiltCard';
-import { Faq } from './Faq';
 
-/** Kapitel 4: helles „Blatt“, das über die Szene steigt – Versprechen, Leistungen, Fragen. */
 export function Offer() {
   return (
-    <div id="leistungen-wrap" data-chapter="4" className="sheet">
-      <section id="leistungen" className="shell sheet-section" aria-labelledby="leistungen-title">
-        <div className="sheet-head">
-          <p className="kicker kicker-dark" data-reveal="fade">
-            <span className="mono">Kapitel 04</span> Unser Versprechen
+    <section id="leistungen" className="section">
+      <div className="shell">
+        <header className="section-head">
+          <p className="eyebrow" data-reveal>
+            Leistungen
           </p>
-          <Split id="leistungen-title" className="display h2" text="Sie führen den Betrieb.|_Wir kümmern uns um die Seite._" />
-        </div>
-        <ul className="promise-grid">
-          {promises.map((p, i) => (
-            <li key={p.title} data-reveal="card">
-              <TiltCard className="promise">
-                <span className="promise-n mono">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-                <span className="promise-mark" aria-hidden="true">
-                  ✓
-                </span>
-              </TiltCard>
-            </li>
-          ))}
-        </ul>
-
-        <div className="plans">
-          <div className="plans-intro" data-reveal="fade">
-            <p className="plans-zero">
-              <span className="mono">Entwurf ansehen</span>
-              <strong className="display">0 €</strong>
-            </p>
-            <p>
-              Einmal die Einrichtung, danach ein fester Monatsbetrag – erst ab dem Tag, an dem Ihre Seite online geht. Den Preis
-              besprechen wir persönlich, passend zu Ihrem Betrieb. Sie bekommen ihn vor jeder Bestellung schriftlich.
-            </p>
-            <a href={PHONE_HREF} className="btn btn-dark" data-cursor="Anrufen">
-              <span>Persönliches Angebot</span>
-              <span className="btn-icon" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          </div>
-          {plans.map((p, i) => (
-            <TiltCard key={p.name} className={`plan ${i === 1 ? 'plan-accent' : ''}`}>
-              <h3 className="plan-name display">{p.name}</h3>
-              <p className="plan-sub mono">{p.sub}</p>
+          <Split className="h2" text="Klar und ohne Überraschungen." />
+          <p className="section-lead" data-reveal>
+            Erst sehen Sie den fertigen Entwurf. Gefällt er Ihnen, besprechen wir Umfang und Preis persönlich – Sie bekommen ihn
+            vor jeder Bestellung schriftlich.
+          </p>
+        </header>
+        <ul className="plan-grid">
+          {plans.map((p) => (
+            <li key={p.name} className={`plan ${p.highlight ? 'plan-highlight' : ''}`} data-reveal>
+              <h3>{p.name}</h3>
+              <p className="plan-price">{p.price}</p>
+              <p className="plan-sub">{p.sub}</p>
               <ul>
                 {p.items.map((it) => (
                   <li key={it}>{it}</li>
                 ))}
               </ul>
-            </TiltCard>
+            </li>
           ))}
-        </div>
-        <p className="fineprint fineprint-dark">
-          Die Einrichtung zahlen Sie erst, wenn Sie den Entwurf übernehmen. Die Monatsgebühr beginnt nach dem bestätigten Go-Live.
-          Keine Mindestlaufzeit. Nicht genutzte Care+-Minuten verfallen. Das Angebot richtet sich an Unternehmer.
-        </p>
-      </section>
-
-      <section id="fragen" className="shell sheet-section faq-section" aria-labelledby="fragen-title">
-        <div className="faq-head">
-          <p className="kicker kicker-dark" data-reveal="fade">
-            <span className="mono">Fragen</span> Ehrlich beantwortet
+        </ul>
+        <div className="offer-foot" data-reveal>
+          <p className="fineprint">
+            Die Einrichtung zahlen Sie erst, wenn Sie den Entwurf übernehmen. Der Monatsbetrag beginnt nach dem bestätigten
+            Go-Live. Keine Mindestlaufzeit, monatlich kündbar. Nicht genutzte Care+-Minuten verfallen. Das Angebot richtet sich an
+            Unternehmer.
           </p>
-          <Split id="fragen-title" className="display h2" text="Ihre Fragen,|_beantwortet._" />
+          <a className="btn btn-primary" href={PHONE_HREF}>
+            Persönliches Angebot
+          </a>
         </div>
-        <Faq items={faq} />
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

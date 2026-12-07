@@ -1,119 +1,86 @@
 /**
  * Alle Texte der Studio-Seite. Inhaltlich deckungsgleich mit der Launch-Seite (apps/launch):
- * keine Preise, keine erfundenen Zahlen, keine Kundenstimmen (§ 5 UWG). Konfigurationsabhängige
- * Werte (Änderungsrunden, Löschfrist in Tagen) werden bewusst nicht als Zahl genannt.
+ * keine Preise außer „Ansehen 0 €“, keine erfundenen Zahlen, keine Kundenstimmen (§ 5 UWG).
+ * Fotos sind Symbolbilder (Unsplash-Lizenz), keine Kunden oder Referenzen.
  */
 export const PHONE_DISPLAY = '+49 1521 968 2134';
 export const PHONE_HREF = 'tel:+4915219682134';
 export const LEGAL_BASE = 'https://seitenwerk.world';
 
 export const nav = [
-  { href: '#verwandlung', label: 'Idee' },
-  { href: '#ablauf', label: 'Ablauf' },
+  { href: '#ablauf', label: 'So funktioniert’s' },
   { href: '#beispiele', label: 'Beispiele' },
   { href: '#leistungen', label: 'Leistungen' },
   { href: '#fragen', label: 'Fragen' },
 ];
 
-export const fragments = ['Leistungen', 'Öffnungszeiten', 'Adresse & Karte', 'Telefonnummer'];
-
-export const transformation = [
+export const branches = [
   {
-    kicker: 'Heute',
-    title: 'Ihre Angaben liegen verstreut im Netz.',
-    text: 'Leistungen hier, Öffnungszeiten dort, die Telefonnummer irgendwo dazwischen. Wer Sie auf dem Handy sucht, muss sich alles zusammensuchen – oder ruft beim Nächsten an.',
+    name: 'Handwerk',
+    text: 'Maler, Schreiner, Elektriker, Fliesenleger',
+    photo: '/photos/handwerk.webp',
+    alt: 'Handwerker bei der Arbeit mit Holz',
   },
   {
-    kicker: 'Wir ordnen',
-    title: 'Wir sammeln, was öffentlich über Sie bekannt ist.',
-    text: 'Aus Ihren öffentlichen Angaben stellen wir zusammen, was Ihre Kunden wissen müssen. Ein Mensch prüft jedes Wort. Wir erfinden nichts – keine Bewertungen, keine Referenzen.',
+    name: 'Beauty',
+    text: 'Friseur, Kosmetik, Nagelstudio',
+    photo: '/photos/beauty.webp',
+    alt: 'Heller Friseursalon mit Stühlen vor dem Spiegel',
   },
   {
-    kicker: 'Das Ergebnis',
-    title: 'Daraus wird eine Website, die auf jedem Handy funktioniert.',
-    text: 'Aufbau, Schrift und Farben richten sich nach Ihrem Handwerk – nicht nach einer Schablone für alle. Sie sehen den fertigen Entwurf, bevor Sie etwas bezahlen.',
+    name: 'Gastronomie',
+    text: 'Café, Bäckerei, Restaurant',
+    photo: '/photos/gastro.webp',
+    alt: 'Gemütliches Café mit Pflanzen und Holztischen',
+  },
+  {
+    name: 'Handel',
+    text: 'Laden, Hofladen, Fachgeschäft',
+    photo: '/photos/handel.webp',
+    alt: 'Regal mit frischem Obst und Gemüse',
   },
 ];
 
 export const steps = [
   {
-    n: '01',
     title: 'Sie nennen Ihren Betrieb.',
     text: 'Name und Ort – mehr braucht es nicht. Die öffentlichen Angaben zu Ihrem Betrieb suchen wir selbst zusammen.',
-    meta: 'Ein Anruf genügt',
+    note: 'Ein Anruf genügt',
   },
   {
-    n: '02',
     title: 'Wir bauen den Entwurf.',
     text: 'Eine echte Website mit Ihren Leistungen, Ihren Zeiten und Ihrem Kontakt. Ein Mensch prüft jedes Wort, bevor Sie den Link bekommen.',
-    meta: 'Keine Zahlungsdaten nötig',
+    note: 'Keine Zahlungsdaten nötig',
   },
   {
-    n: '03',
     title: 'Sie sehen ihn an und entscheiden.',
-    text: 'Gefällt er Ihnen, bekommen Sie ein persönliches Angebot. Oder Sie lassen es – der Entwurf ist nicht in Suchmaschinen und wird nach Ablauf gelöscht.',
-    meta: 'Unverbindlich',
+    text: 'Gefällt er Ihnen, bekommen Sie ein persönliches Angebot. Wenn nicht, lassen Sie es – der Entwurf wird nach Ablauf gelöscht.',
+    note: 'Unverbindlich',
   },
 ];
 
 export const examples = [
-  {
-    name: 'Malerei Muster',
-    trade: 'Malerbetrieb',
-    domain: 'malerei-muster.de',
-    desktop: '/img/maler-desktop.webp',
-    phone: '/img/maler-phone.webp',
-    note: 'Ruhige Flächen, klare Leistungen, Anfrage mit einem Tipp.',
-  },
-  {
-    name: 'Reinigung Muster',
-    trade: 'Gebäudereinigung',
-    domain: 'reinigung-muster.de',
-    desktop: '/img/reinigung-desktop.webp',
-    phone: '/img/reinigung-phone.webp',
-    note: 'Sachlich und hell – Einsatzgebiet und Kontakt zuerst.',
-  },
-  {
-    name: 'Fliesen Muster',
-    trade: 'Fliesenleger',
-    domain: 'fliesen-muster.de',
-    desktop: '/img/fliesen-desktop.webp',
-    phone: '/img/fliesen-phone.webp',
-    note: 'Material im Mittelpunkt, Arbeitsbeispiele als gekennzeichnete Bilder.',
-  },
-];
-
-export const promises = [
-  {
-    title: 'Nichts vorbereiten',
-    text: 'Kein Baukasten, kein freier Nachmittag. Wir bauen den Entwurf, bevor Sie sich überhaupt entscheiden.',
-  },
-  {
-    title: 'Hosting und SSL inklusive',
-    text: 'Betrieb der Seite mit verschlüsselter Verbindung ist im Monatspreis enthalten – ohne Technik-Ärger.',
-  },
-  {
-    title: 'Eigene Domain inklusive',
-    text: 'Eine verfügbare .de-Domain ist dabei – registriert auf Sie als Inhaber.',
-  },
-  {
-    title: 'Änderungen vor dem Start',
-    text: 'Änderungsrunden vor der Veröffentlichung sind enthalten. Online geht die Seite erst nach Ihrer Freigabe.',
-  },
-  {
-    title: 'Persönlich per E-Mail',
-    text: 'Ihre Nachricht liest ein Mensch. Kein Callcenter, keine Warteschleife – schriftlich und nachvollziehbar.',
-  },
-  {
-    title: 'Monatlich kündbar',
-    text: 'Keine Mindestlaufzeit. Der Monatsbetrag beginnt erst, wenn Ihre Seite online ist.',
-  },
+  { name: 'Malerei Muster', trade: 'Malerbetrieb', domain: 'malerei-muster.de', desktop: '/img/maler-desktop.webp' },
+  { name: 'Reinigung Muster', trade: 'Gebäudereinigung', domain: 'reinigung-muster.de', desktop: '/img/reinigung-desktop.webp' },
+  { name: 'Fliesen Muster', trade: 'Fliesenleger', domain: 'fliesen-muster.de', desktop: '/img/fliesen-desktop.webp' },
 ];
 
 export const plans = [
   {
+    name: 'Entwurf',
+    price: '0 €',
+    sub: 'Ansehen ist kostenlos',
+    items: [
+      'Fertiger Website-Entwurf für Ihren Betrieb',
+      'Von einem Menschen geprüft',
+      'Nicht in Suchmaschinen',
+      'Unverbindlich – ohne Zahlungsdaten',
+    ],
+  },
+  {
     name: 'Basis',
-    sub: 'Monatsbetrag ab Go-Live',
+    price: 'Persönliches Angebot',
+    sub: 'Monatsbetrag erst ab Go-Live',
     items: [
       'Website nach Ihrem Entwurf, an Ihre Angaben angepasst',
       'Hosting und SSL-Verschlüsselung',
@@ -123,13 +90,14 @@ export const plans = [
   },
   {
     name: 'Care+',
-    sub: 'Basis ist enthalten',
+    price: 'Persönliches Angebot',
+    sub: 'Alles aus Basis, dazu:',
     items: [
-      'Alles aus Basis',
       'Bis zu 60 Minuten kleine Änderungen pro Monat',
       'Monitoring und monatlicher Technik-Check',
       'Persönlicher schriftlicher Support',
     ],
+    highlight: true,
   },
 ];
 
@@ -140,7 +108,7 @@ export const faq: [string, string][] = [
   ],
   [
     'Woher haben Sie die Angaben zu meinem Betrieb?',
-    'Aus öffentlich zugänglichen Angaben, zum Beispiel OpenStreetMap oder Ihren eigenen Profilen, und aus dem, was Sie uns am Telefon nennen. Ein Mensch prüft jede Angabe. Wir erfinden nichts: keine Bewertungen, keine Referenzen, keine Kundenstimmen. Beispielleistungen sind als Beispiel gekennzeichnet.',
+    'Aus öffentlich zugänglichen Angaben, zum Beispiel OpenStreetMap oder Ihren eigenen Profilen, und aus dem, was Sie uns am Telefon nennen. Ein Mensch prüft jede Angabe. Wir erfinden nichts: keine Bewertungen, keine Referenzen, keine Kundenstimmen.',
   ],
   [
     'Was muss ich vorbereiten?',

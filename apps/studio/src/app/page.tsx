@@ -1,16 +1,17 @@
 import { MotionProvider } from '@/components/MotionProvider';
-import { Experience } from '@/components/Experience';
-import { RevealController } from '@/components/RevealController';
-import { Loader } from '@/components/ui/Loader';
-import { Cursor } from '@/components/ui/Cursor';
-import { ChapterRail } from '@/components/ui/ChapterRail';
+import { PhoneLayer } from '@/components/PhoneLayer';
+import { Reveal } from '@/components/Reveal';
 import { Nav } from '@/components/sections/Nav';
 import { Hero } from '@/components/sections/Hero';
-import { Transformation } from '@/components/sections/Transformation';
-import { Process } from '@/components/sections/Process';
-import { Showcase } from '@/components/sections/Showcase';
+import { Branches } from '@/components/sections/Branches';
+import { Features } from '@/components/sections/Features';
+import { Steps } from '@/components/sections/Steps';
+import { Examples } from '@/components/sections/Examples';
 import { Offer } from '@/components/sections/Offer';
-import { Finale } from '@/components/sections/Finale';
+import { Faq } from '@/components/sections/Faq';
+import { Contact } from '@/components/sections/Contact';
+import { faq } from '@/lib/content';
+import { Split } from '@/components/ui/Split';
 
 export default function Page() {
   return (
@@ -18,20 +19,32 @@ export default function Page() {
       <a className="skip" href="#inhalt">
         Zum Inhalt springen
       </a>
-      <Experience />
-      <Loader />
-      <Cursor />
+      <PhoneLayer />
       <Nav />
-      <ChapterRail />
       <main id="inhalt">
         <Hero />
-        <Transformation />
-        <Process />
-        <Showcase />
+        <Branches />
+        <Features />
+        <Steps />
+        <Examples />
         <Offer />
-        <Finale />
+        <section id="fragen" className="section section-tint">
+          <div className="shell faq-grid">
+            <header className="section-head faq-head">
+              <p className="eyebrow" data-reveal>
+                Fragen
+              </p>
+              <Split className="h2" text="Gut zu wissen." />
+              <p className="section-lead" data-reveal>
+                Die wichtigsten Antworten. Alles andere klären wir gern am Telefon.
+              </p>
+            </header>
+            <Faq items={faq} />
+          </div>
+        </section>
+        <Contact />
       </main>
-      <RevealController />
+      <Reveal />
     </MotionProvider>
   );
 }
