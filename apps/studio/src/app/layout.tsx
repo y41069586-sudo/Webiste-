@@ -6,9 +6,9 @@ import '@fontsource/hanken-grotesk/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SeitenWerk – Sie haben den Betrieb aufgebaut. Wir bauen die Website.',
+  title: 'SeitenWerk – Hochwertige Websites für Ihr Business',
   description:
-    'SeitenWerk baut lokalen Betrieben einen Website-Entwurf aus ihren öffentlichen Angaben. Ansehen kostet nichts. Gefällt er, bekommen Sie ein persönliches Angebot.',
+    'SeitenWerk baut hochwertige, individuell gestaltete Websites für Unternehmen. Den ersten Entwurf sehen Sie kostenlos. Gefällt er, bekommen Sie ein persönliches Angebot.',
   icons: { icon: '/img/favicon.png' },
   // Studio-Variante: bis zur Freigabe durch den Betreiber nicht indexieren
   robots: { index: false, follow: false },

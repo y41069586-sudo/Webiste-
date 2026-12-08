@@ -8,12 +8,12 @@ export function Hero() {
       <div className="shell hero-grid">
         <div className="hero-copy">
           <p className="pill" data-reveal>
-            <span className="dot" aria-hidden="true" /> Für lokale Betriebe ohne eigene Website
+            <span className="dot" aria-hidden="true" /> Webdesign für Unternehmen
           </p>
-          <Split as="h1" className="h1" text="Sie haben den Betrieb aufgebaut. _Wir bauen die Website._" />
+          <Split as="h1" className="h1" text="Wir bauen _hochwertige Websites_ für Ihr Business." />
           <p className="lead" data-reveal>
-            Wir gestalten aus Ihren öffentlichen Angaben einen Website-Entwurf, der auf jedem Handy funktioniert. Ansehen kostet
-            nichts.
+            Individuell gestaltet, auf jedem Handy gut lesbar und ganz auf Ihren Betrieb zugeschnitten. Den ersten Entwurf sehen
+            Sie kostenlos.
           </p>
           <div className="actions" data-reveal>
             <a className="btn btn-primary" href={PHONE_HREF}>
