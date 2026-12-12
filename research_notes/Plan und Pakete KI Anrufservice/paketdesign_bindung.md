@@ -103,7 +103,6 @@ Alle Quellen weisen in dieselbe Richtung: Jahresverträge halten Kunden deutlich
 - **Wettbewerber bei Laufzeiten:**
   - smao: 249 € bei 12 Monaten Mindestlaufzeit oder 299 € monatlich kündbar (etwa 17 % Aufschlag). — [Hackceleration](https://hackceleration.com/de/labs/trends/ki-telefonservice)
   - HalloPetra: ohne Mindestlaufzeit, 30 Tage zum Monatsende. — [HalloPetra](https://hallopetra.de/preise)
-- **Nötige Zahl der Kunden:** Dieses Rechenbeispiel steht unten bei den Inferences, da es keine Quelle hat.
 
 ### Inferences
 - **Rechnung zum Ziel (eigene Rechnung):**
